@@ -9,7 +9,7 @@
 <script>
 (function(){
 try{var t=localStorage.getItem('jw-theme');if(!t){t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'}document.documentElement.setAttribute('data-theme',t)}catch(e){document.documentElement.setAttribute('data-theme','light')}
-window.__bootFail=function(m){var b=document.getElementById('booterr');if(b){b.hidden=false;b.textContent='تنبيه: '+m+' — النظام يعمل، لكن بعض الحفظ المحلي قد لا يتوفر.'}};
+window.__bootFail=function(m){var b=document.getElementById('booterr');if(b){b.hidden=false;b.textContent='تنبيه: '+m}};
 window.onerror=function(m){window.__bootFail(String(m||'خطأ غير معروف'));return false};
 })();
 </script>
@@ -85,27 +85,15 @@ details[open]>summary .chev{transform:rotate(180deg)}
 .seg{display:inline-flex;background:var(--lav);border-radius:999px;padding:4px;flex-wrap:wrap}
 .seg button{border:0;background:none;color:var(--ink);font:600 14.5px Tajawal,sans-serif;height:38px;padding:0 14px;border-radius:999px;cursor:pointer;margin:2px}
 .seg button[aria-pressed="true"]{background:var(--card);color:var(--blue);box-shadow:0 4px 12px -4px var(--sh)}
-.views{margin:0 0 12px}
-.vchip{display:inline-flex;align-items:center;height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--edge);background:var(--goldbg);color:var(--gold);font:700 13px Tajawal,sans-serif;cursor:pointer}
-.vchip b{margin-left:8px;color:var(--red);font-weight:800}
-.vadd{border-style:dashed;background:var(--card);color:var(--blue)}
-.bulkbar{margin:0 0 12px;background:var(--redbg);border:1px solid var(--red);border-radius:18px;padding:10px 14px;display:flex;flex-wrap:wrap;align-items:center}
-.bulkbar>*{margin:4px}
-.bulkbar b{color:var(--red)}
-.bulkbar .sp{flex:1}
 input:focus,select:focus,textarea:focus,button:focus{outline:3px solid #8a90ff;outline-offset:2px}
 .btn{display:inline-flex;align-items:center;justify-content:center;height:46px;padding:0 20px;border-radius:999px;border:1px solid var(--edge);background:var(--card);color:var(--blue);font:700 15px Tajawal,sans-serif;cursor:pointer}
 .btn.p{background:linear-gradient(135deg,#0a10b8,#4a157a);color:#fff;border:0;box-shadow:0 12px 24px -12px #0a10b8}
 .btn.d{color:var(--red)}
-.btn.on{background:var(--blue);color:#fff;border-color:var(--blue)}
 .btn:disabled{opacity:.5;cursor:default}
 .mgr{margin-top:18px}
 .list{display:grid;grid-gap:10px}
 .row{display:grid;grid-template-columns:46px minmax(0,1fr) auto;grid-gap:14px;align-items:center;width:100%;text-align:start;font:inherit;color:inherit;border-radius:22px;padding:14px 16px;cursor:pointer;transition:transform .15s,box-shadow .15s}
 .row:hover{transform:translateY(-1px);box-shadow:0 18px 34px -20px var(--sh)}
-.row.sel{border-color:var(--red);box-shadow:0 0 0 3px var(--redbg)}
-.ck{width:26px;height:26px;border-radius:8px;border:2px solid var(--edge);display:flex;align-items:center;justify-content:center;font:800 15px Cairo;color:#fff;background:var(--card)}
-.row.sel .ck{background:var(--red);border-color:var(--red)}
 .av{width:46px;height:46px;border-radius:15px;display:flex;align-items:center;justify-content:center;font:800 19px Cairo,sans-serif;color:#fff;background:linear-gradient(140deg,#0a10b8,#4a157a)}
 .nm{display:block;font-weight:700;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .meta{display:flex;flex-wrap:wrap;font-size:13.5px;color:var(--mut)}
@@ -192,7 +180,6 @@ body.locked{overflow:hidden}
 .gbox input:focus{outline:3px solid rgba(255,255,255,.6);outline-offset:2px}
 .ge{min-height:24px;margin:8px 0 4px;color:#ffc9b0;font-weight:700;font-size:14px}
 .gbox button{width:100%;height:52px;border:0;border-radius:18px;background:#fff;color:#0a10b8;font:800 17px Cairo,sans-serif;cursor:pointer}
-.gbox button:disabled{opacity:.6}
 .booterr{background:#fdeee6;color:#c2410c;border-radius:14px;padding:10px 12px;font-size:13.5px;font-weight:700;margin-bottom:12px;text-align:start}
 .shake{animation:sh .4s}@keyframes sh{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
 footer{background:linear-gradient(transparent,#0a10b8 40%);color:#fff;font-size:14px;padding-top:40px}
@@ -236,7 +223,7 @@ body::after{display:none}
 <div class="logo"><svg viewBox="0 0 24 24" width="100%" height="100%"><defs><linearGradient id="lg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a10b8"/><stop offset="1" stop-color="#4a157a"/></linearGradient></defs><path d="M6.5 3h11l4 6L12 21.5 2.5 9z" fill="url(#lg2)"/><path d="M2.5 9h19M9 3l3 6 3-6M12 9v12.5" stroke="#fff" stroke-width="1.1" fill="none" opacity=".85"/></svg></div>
 <div><h1>قاعدة بيانات المستفيدين</h1><p>مجمع الجوهرة السكني — AL JAWHARA RESIDENTIAL COMPLEX</p></div>
 <div class="hb rf"><button class="syncpill off" id="sync" type="button"><i></i>…</button><button class="ib" id="thm" type="button" aria-label="الوضع"></button><button class="ib" id="out" type="button" aria-label="خروج"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
-<div class="src"><span class="rolep">الجوهرة — مدير النظام · الحفظ التلقائي في المستودع</span></div>
+<div class="src"><span class="rolep">الجوهرة — مدير النظام · البيانات وملفات PDF تُنشر في المستودع</span></div>
 </div></header>
 <main class="wrap">
 <div id="banner"></div>
@@ -253,10 +240,7 @@ body::after{display:none}
 <div class="seg" id="seg"></div>
 <input id="q" type="search" placeholder="بحث بالاسم أو الوحدة أو الدائرة أو الهاتف أو البطاقة الوطنية…" aria-label="بحث">
 <select id="ord" aria-label="الترتيب"><option value="new">الأحدث إضافة</option><option value="name">الاسم</option><option value="amt">الأعلى مبلغاً</option><option value="prog">الأكثر تقدماً</option></select>
-<button class="btn" id="bulk" type="button" style="height:46px">تحديد متعدد</button>
 </div>
-<div class="views rf" id="views"></div>
-<div class="bulkbar" id="bulkbar" hidden><b id="bulkcount">0 محدد</b><span class="sp"></span><button class="btn d" id="bulkdel" type="button" style="height:38px">حذف المحدد</button><button class="btn" id="bulkoff" type="button" style="height:38px">إلغاء التحديد</button></div>
 <div class="list" id="list"></div>
 </section>
 <section id="detail" hidden></section>
@@ -272,8 +256,8 @@ var $=function(id){return document.getElementById(id)};
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 var fmt=function(n){return Math.round(+n||0).toLocaleString('en-US')};
 var fd=function(s){return String(s||'').replace(/-/g,'/')};
-var pad=function(n){return (n<10?'0':'')+n};
-var today=function(){var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+var p2=function(n){n=String(n);return n.length<2?'0'+n:n};
+var today=function(){var d=new Date();return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
 var dig=function(s){return String(s==null?'':s).replace(/[٠-٩]/g,function(d){return d.charCodeAt(0)-1632}).replace(/[۰-۹]/g,function(d){return d.charCodeAt(0)-1776})};
 var norm=function(s){return dig(s).trim().toLowerCase().replace(/[ً-ْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ')};
 var sz=function(n){return n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB'};
@@ -281,16 +265,16 @@ var rm=function(el){if(el&&el.parentNode)el.parentNode.removeChild(el)};
 var clean=function(s){return String(s==null?'':s).replace(/hp\s*:\s*/gi,'').replace(/ERROR:#REF!/gi,'').replace(/\s+/g,' ').trim()};
 var num=function(s){var d=dig(clean(s)).replace(/[^\d]/g,'');return d?+d:0};
 var moneyStr=function(v){if(v==null||v==='')return '—';if(typeof v==='number')return fmt(v)+' د.ع';var t=String(v).trim();if(/^[\d,\.]+$/.test(t))return fmt(+dig(t).replace(/[^\d]/g,''))+' د.ع';return esc(t)+' د.ع'};
-var parseDate=function(s){s=clean(s);if(!s)return '';var m=s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);if(m)return m[1]+'-'+pad(+m[2])+'-'+pad(+m[3]);m=s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2})$/);if(m)return '20'+m[3]+'-'+pad(+m[1])+'-'+pad(+m[2]);return ''};
+var parseDate=function(s){s=clean(s);if(!s)return '';var m=s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);if(m)return m[1]+'-'+p2(m[2])+'-'+p2(m[3]);m=s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2})$/);if(m)return '20'+m[3]+'-'+p2(m[1])+'-'+p2(m[2]);return ''};
 var fmtPhone=function(s){var d=dig(clean(s)).replace(/\D/g,'');if(d.length===10&&d.charAt(0)==='7')d='0'+d;return d};
 var normMar=function(s){s=clean(s);if(s.indexOf('متزوج')>=0)return 'متزوج';if(s.indexOf('رمل')>=0||s.indexOf('مطلق')>=0)return 'أرمل/مطلق';if(s.indexOf('عزب')>=0)return 'أعزب';return s||'أعزب'};
 var normJob=function(s){s=clean(s);if(s.indexOf('متقاعد')>=0)return 'متقاعد';if(s.indexOf('ملاك')>=0)return 'موظف ملاك دائم';if(s.indexOf('كاسب')>=0||s.indexOf('عمال')>=0||s.indexOf('حرة')>=0)return 'كاسب / أعمال حرة';return s||'موظف ملاك دائم'};
 var multi=function(s){return clean(String(s==null?'':s).replace(/\r?\n/g,' / '))};
-var newId=function(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)};
-var b64e=function(s){return btoa(unescape(encodeURIComponent(s)))};
-var b64d=function(s){return decodeURIComponent(escape(atob(s)))};
-function http(m,u,h,b){return new Promise(function(res,rej){var x=new XMLHttpRequest();x.open(m,u,true);x.timeout=20000;if(h)for(var k in h)x.setRequestHeader(k,h[k]);x.onload=function(){var j=null;try{j=JSON.parse(x.responseText)}catch(e){}res({status:x.status,json:j,text:x.responseText})};x.onerror=function(){rej(new Error('تعذر الاتصال بالشبكة'))};x.ontimeout=function(){rej(new Error('انتهت مهلة الاتصال'))};x.send(b||null)})}
-function dataBlob(d){var i=d.indexOf(',');var b=atob(d.slice(i+1));var u=new Uint8Array(b.length);for(var j=0;j<b.length;j++)u[j]=b.charCodeAt(j);var m=d.slice(0,i).match(/data:([^;]+)/);return new Blob([u],{type:m?m[1]:'application/pdf'})}
+var newId=function(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)};
+var b64enc=function(str){return btoa(unescape(encodeURIComponent(str)))};
+var b64dec=function(b){return decodeURIComponent(escape(atob(String(b).replace(/\s/g,''))))};
+var bufToB64=function(buf){var u=new Uint8Array(buf),s='',CH=8192;for(var i=0;i<u.length;i+=CH)s+=String.fromCharCode.apply(null,u.subarray(i,i+CH));return btoa(s)};
+var assign=function(t){for(var i=1;i<arguments.length;i++){var s=arguments[i];if(s)for(var k in s)if(Object.prototype.hasOwnProperty.call(s,k))t[k]=s[k]}return t};
 var CHECK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>';
 var SUN='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
 var MOON='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>';
@@ -315,18 +299,39 @@ var stageNo=function(b){if(doneN(b)===10)return 11;for(var i=1;i<=10;i++)if(!isO
 var progress=function(b){return Math.round(doneN(b)/10*100)};
 var ST={prog:'قيد الاستكمال',done:'مكتملة',inc:'لم تكتمل'};
 var curLabel=function(b){var s=status(b);if(s==='done')return'اكتملت الاضبارة';if(s==='inc')return'لم تكتمل';return'الناقصة: '+ITEMS[stageNo(b)-1][0]};
-/* ===== الحالة والتخزين (بدون تشفير — يعمل على كل المتصفحات) ===== */
-var S=null,lastFocus=null,filt='all',stageF='',bulkMode=false,SEL={};
+/* ===== الشبكة ===== */
+function http(method,url,headers,body){return new Promise(function(res,rej){
+var x=new XMLHttpRequest();x.open(method,url,true);
+if(headers)for(var k in headers)try{x.setRequestHeader(k,headers[k])}catch(e){}
+x.onload=function(){var j=null;try{j=JSON.parse(x.responseText)}catch(e){}res({status:x.status,json:j,text:x.responseText})};
+x.onerror=function(){rej(new Error('تعذر الاتصال بالشبكة'))};
+x.ontimeout=function(){rej(new Error('انتهت مهلة الاتصال'))};
+x.timeout=60000;x.send(body||null)})}
+function httpBuf(method,url,headers){return new Promise(function(res,rej){
+var x=new XMLHttpRequest();x.open(method,url,true);x.responseType='arraybuffer';
+if(headers)for(var k in headers)try{x.setRequestHeader(k,headers[k])}catch(e){}
+x.onload=function(){res({status:x.status,buf:x.response})};
+x.onerror=function(){rej(new Error('تعذر الاتصال بالشبكة'))};
+x.timeout=60000;x.send(null)})}
+function readText(f){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(r.result)};r.onerror=function(){rej(r.error)};r.readAsText(f)})}
+function readB64(f){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){var s=String(r.result);res(s.slice(s.indexOf(',')+1))};r.onerror=function(){rej(r.error)};r.readAsDataURL(f)})}
+/* ===== الحالة ===== */
+var S={data:null},lastFocus=null,filt='all',stageF='',entered=false;
 var LK='jw-ben-data',AK='jw-ben-auth',RK='beneficiaries.enc.json';
+var QUEUE={}; /* ملفات بانتظار النشر: path -> {b64} أو {del:true} */
+var FILES={};  /* نسخة محلية سريعة: path -> {id,b64,name,size,addedAt} */
+function cfg(){return S.data.cfg}
 function loadLocal(){try{var j=JSON.parse(localStorage.getItem(LK)||'null');if(j&&j.items)return j}catch(e){}return null}
 function saveLocal(){try{localStorage.setItem(LK,JSON.stringify(S.data))}catch(e){}}
-function pack(){return {v:4,enc:'b64',rev:S.data.rev,updatedAt:S.data.updatedAt,p:b64e(JSON.stringify(S.data))}}
-function unpack(o){try{if(o&&o.enc==='b64'&&o.p)return JSON.parse(b64d(o.p))}catch(e){}return null}
+function seal(){return {v:4,plain:true,rev:S.data.rev,updatedAt:S.data.updatedAt,items:S.data.items,cfg:S.data.cfg}}
+function adopt(f){var tok=cfg().token,repo=cfg().repo,br=cfg().branch;
+S.data={rev:f.rev||0,updatedAt:f.updatedAt||Date.now(),items:f.items||[],cfg:assign({repo:'AHMEDBRZAN/TART',branch:'main',token:'',cx:'مجمع الجوهرة السكني'},f.cfg||{})};
+if(tok&&!S.data.cfg.token)S.data.cfg.token=tok;if(repo)S.data.cfg.repo=repo;if(br)S.data.cfg.branch=br;saveLocal()}
 function seedData(){
 var t=today();
-function mk(o){return Object.assign({id:newId(),created:t,items:{},inc:{},demo:true,note:'بيانات مثال — يمكن حذفها من الإعدادات.',complex:'مجمع الجوهرة السكني',prev:'no'},o)}
+function mk(o){return assign({id:newId(),created:t,items:{},inc:{},demo:true,note:'بيانات مثال — يمكن حذفها من الإعدادات.',complex:'مجمع الجوهرة السكني',prev:'no'},o)}
 function its(n){var o={};for(var i=1;i<=n;i++)o[i]={ok:true,date:t,note:''};return o}
-return {v:4,rev:1,updatedAt:Date.now(),cfg:{repo:'AHMEDBRZAN/TART',branch:'main',token:'',cx:'مجمع الجوهرة السكني',views:[]},items:[
+return {rev:1,updatedAt:Date.now(),cfg:{repo:'AHMEDBRZAN/TART',branch:'main',token:'',cx:'مجمع الجوهرة السكني'},items:[
 mk({name:'كرار حيدر عبد الأمير الجبوري',unit:'ZA2-14',mother:'هدى جبار مهدي',birthDate:'1992-04-11',birthPlace:'الناصرية',marital:'متزوج',nid:'199204110001',hcard:'2214501',phone:'07811234567',down:53000000,amount:100000000,job:'موظف ملاك دائم',dept:'مديرية تربية ذي قار',bank:'مصرف الرافدين',salN:541000,salT:1250000,gname:'حيدر عبد الأمير الجبوري',gdept:'مديرية تربية ذي قار',gsal:1400000,gphone:'07801112233',items:its(4)}),
 mk({name:'زينب سامي مهدي الخفاجي',unit:'ZA4-22',mother:'أمل كاظم جاسم',birthDate:'1988-09-02',birthPlace:'الناصرية',marital:'أرمل/مطلق',nid:'198809020002',hcard:'3320114',phone:'07702223344',down:47000000,amount:75000000,job:'متقاعد',dept:'دائرة صحة ذي قار',bank:'مصرف الرشيد',salN:0,salT:980000,gname:'سامي مهدي الخفاجي',gdept:'دائرة صحة ذي قار',gsal:1100000,gphone:'07812223344',items:its(7)}),
 mk({name:'مصطفى عادل حسن الموسوي',unit:'ZA6-31',mother:'نجلاء عبد الحسين',birthDate:'1995-01-25',birthPlace:'سوق الشيوخ',marital:'أعزب',nid:'199501250003',hcard:'4410220',phone:'07823334455',down:60000000,amount:100000000,job:'كاسب / أعمال حرة',dept:'',bank:'TBI',salN:0,salT:0,prev:'yes',gname:'عادل حسن الموسوي',gdept:'وزارة النفط',gsal:2100000,gphone:'07703334455',items:its(2)}),
@@ -334,49 +339,74 @@ mk({name:'نور الهدى صباح جبار التميمي',unit:'ZA3-08',moth
 mk({name:'حسن علي كاظم الساعدي',unit:'ZA7-45',mother:'فاتن محسن عجيل',birthDate:'1985-12-03',birthPlace:'الناصرية',marital:'متزوج',nid:'198512030005',hcard:'6614045',phone:'07705556677',down:0,amount:100000000,job:'كاسب / أعمال حرة',dept:'',bank:'',salN:0,salT:0,inc:{on:true,date:t,note:'نقص في المستمسكات — بانتظار المراجعة.'}}),
 mk({name:'سارة محمود يوسف العبيدي',unit:'ZA5-19',mother:'إيمان عبد الرزاق',birthDate:'1997-03-08',birthPlace:'الناصرية',marital:'أعزب',nid:'199703080006',hcard:'7715019',phone:'07846667788',down:53000000,amount:125000000,job:'موظف ملاك دائم',dept:'جامعة ذي قار',bank:'TBI',salN:723000,salT:1718000,gname:'محمود يوسف العبيدي',gdept:'جامعة ذي قار',gsal:1900000,gphone:'07816667788',items:its(9)})
 ]}}
-/* ===== ملفات PDF (IndexedDB — base64) ===== */
-var DBP=null,FILES={};
+/* ===== تخزين الملفات المحلي ===== */
+var DBP=null;
 function idb(){if(DBP)return DBP;DBP=new Promise(function(res,rej){if(!window.indexedDB){rej(new Error('no idb'));return}var r=indexedDB.open('jw-ben-files',1);r.onupgradeneeded=function(){r.result.createObjectStore('files',{keyPath:'id'})};r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}});return DBP}
 function fAll(){return idb().then(function(db){return new Promise(function(res,rej){var q=db.transaction('files').objectStore('files').getAll();q.onsuccess=function(){res(q.result||[])};q.onerror=function(){rej(q.error)}})})}
 function fPut(r){return idb().then(function(db){return new Promise(function(res,rej){var t=db.transaction('files','readwrite');t.objectStore('files').put(r);t.oncomplete=function(){res()};t.onerror=function(){rej(t.error)}})})}
 function fDel(id){return idb().then(function(db){return new Promise(function(res,rej){var t=db.transaction('files','readwrite');t.objectStore('files').delete(id);t.oncomplete=function(){res()};t.onerror=function(){rej(t.error)}})})}
 function fWipe(){return idb().then(function(db){return new Promise(function(res,rej){var t=db.transaction('files','readwrite');t.objectStore('files').clear();t.oncomplete=function(){res()};t.onerror=function(){rej(t.error)}})})}
-function loadFiles(){return fAll().then(function(a){FILES={};a.forEach(function(r){FILES[r.id]=r})}).catch(function(){FILES={}})}
-var fileOf=function(b,n){return FILES[b.id+':'+n]};
-var filesN=function(b){var c=0;for(var i=1;i<=10;i++)if(fileOf(b,i))c++;return c};
-function readDataURL(f){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(r.result)};r.onerror=function(){rej(r.error)};r.readAsDataURL(f)})}
-function readBuf(f){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(r.result)};r.onerror=function(){rej(r.error)};r.readAsArrayBuffer(f)})}
-function readText(f){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(r.result)};r.onerror=function(){rej(r.error)};r.readAsText(f)})}
-/* ===== المزامنة مع المستودع ===== */
+function loadFiles(){return fAll().then(function(a){FILES={};for(var i=0;i<a.length;i++)FILES[a[i].id]=a[i]}).catch(function(){FILES={}})}
+function b64toBlob(b64){var bin=atob(b64);var len=bin.length;var u=new Uint8Array(len);for(var i=0;i<len;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:'application/pdf'})}
+var fileMeta=function(b,n){return (b.items&&b.items[n]&&b.items[n].file)||null};
+var filesN=function(b){var c=0;if(!b.items)return 0;for(var i=1;i<=10;i++)if(fileMeta(b,i))c++;return c};
+/* ===== النشر في المستودع (بيانات + ملفات PDF في Commit واحد) ===== */
 var SYNC={st:'off',msg:'',t:null};
 function syncPill(){var p=$('sync');var map={off:'الحفظ التلقائي متوقف',dirty:'بانتظار الرفع',busy:'جاري الرفع…',ok:'محفوظ في المستودع',err:'تعذر الرفع — أعد المحاولة'};p.className='syncpill '+SYNC.st;p.innerHTML='<i></i>'+map[SYNC.st];p.title=SYNC.msg||''}
 function setSync(st,msg){SYNC.st=st;SYNC.msg=msg||'';syncPill()}
-function cfg(){return S.data.cfg}
-function apiURL(){return 'https://api.github.com/repos/'+(cfg().repo||'AHMEDBRZAN/TART')+'/contents/'+RK}
-function ghH(){return {'Authorization':'Bearer '+cfg().token,'Accept':'application/vnd.github+json'}}
-function ghGet(){return http('GET',apiURL()+'?ref='+(cfg().branch||'main')+'&t='+Date.now(),ghH()).then(function(r){if(r.status===404)return null;if(r.status<200||r.status>=300)throw new Error('HTTP '+r.status);return r.json})}
-function schedulePush(){if(!cfg().token){setSync('off');banner();return}setSync('dirty');clearTimeout(SYNC.t);SYNC.t=setTimeout(pushNow,1200)}
+function repo(){return cfg().repo||'AHMEDBRZAN/TART'}
+function branch(){return cfg().branch||'main'}
+function apiURL(p){return 'https://api.github.com/repos/'+repo()+(p||('/contents/'+RK))}
+function rawURL(p){return 'https://raw.githubusercontent.com/'+repo()+'/'+branch()+'/'+(p||RK)}
+function ghH(){return {'Authorization':'Bearer '+cfg().token,'Accept':'application/vnd.github+json','Content-Type':'application/json'}}
+function schedulePush(){if(!cfg().token){setSync('off');banner();return}setSync('dirty');clearTimeout(SYNC.t);SYNC.t=setTimeout(pushNow,1500)}
+function gitCommit(changes){
+var H=ghH();
+function req(m,u,body){return http(m,'https://api.github.com/repos/'+repo()+u,H,body?JSON.stringify(body):null)}
+return req('GET','/git/ref/heads/'+branch()).then(function(r){
+var parentSha=(r.status===200&&r.json&&r.json.object)?r.json.object.sha:null;
+var treeP=parentSha?req('GET','/git/commits/'+parentSha).then(function(rc){if(rc.status!==200||!rc.json)throw new Error('commit '+rc.status);return rc.json.tree?rc.json.tree.sha:null}):Promise.resolve(null);
+return treeP.then(function(baseTree){
+var entries=[];var chain=Promise.resolve();
+for(var i=0;i<changes.length;i++)(function(ch){
+if(ch.del){entries.push({path:ch.path,mode:'100644',type:'blob',sha:null});return}
+chain=chain.then(function(){return req('POST','/git/blobs',{content:ch.b64,encoding:'base64'}).then(function(rb){if(rb.status<200||rb.status>=300||!rb.json||!rb.json.sha)throw new Error('blob '+rb.status);entries.push({path:ch.path,mode:'100644',type:'blob',sha:rb.json.sha})})})})(changes[i]);
+return chain.then(function(){
+if(!entries.length)return true;
+return req('POST','/git/trees',baseTree?{base_tree:baseTree,tree:entries}:{tree:entries}).then(function(rt){if(rt.status<200||rt.status>=300||!rt.json)throw new Error('tree '+rt.status);
+return req('POST','/git/commits',{message:'مزامنة بيانات وملفات المستفيدين — '+new Date().toISOString(),tree:rt.json.sha,parents:parentSha?[parentSha]:[]}).then(function(rc2){if(rc2.status<200||rc2.status>=300||!rc2.json)throw new Error('commit '+rc2.status);
+return req('PATCH','/git/refs/heads/'+branch(),{sha:rc2.json.sha,force:false}).then(function(rr){if(rr.status<200||rr.status>=300)throw new Error('ref '+rr.status);return true})})})})})})}
 function pushNow(){if(!cfg().token){setSync('off');banner();return}
 setSync('busy');
-var b64=b64e(JSON.stringify(pack()));
-ghGet().then(function(r){return r&&r.sha?r.sha:null}).catch(function(){return null}).then(function(sha){
-var payload={message:'تحديث بيانات المستفيدين — '+new Date().toISOString(),content:b64,branch:cfg().branch||'main'};if(sha)payload.sha=sha;
-return http('PUT',apiURL(),ghH(),JSON.stringify(payload)).then(function(res){
-if(res.status>=200&&res.status<300){setSync('ok','آخر رفع: '+new Date().toLocaleTimeString('en-US'));banner();return}
-if(res.status===409||res.status===422){return ghGet().then(function(r2){if(r2&&r2.sha)payload.sha=r2.sha;return http('PUT',apiURL(),ghH(),JSON.stringify(payload))}).then(function(r3){if(r3.status>=200&&r3.status<300){setSync('ok');banner()}else throw new Error('HTTP '+r3.status)})}
-throw new Error((res.json&&res.json.message)||('HTTP '+res.status))})})
-.catch(function(e){setSync('err',String(e.message||e));banner()})}
+var changes=[{path:RK,b64:b64enc(JSON.stringify(seal()))}];
+for(var p in QUEUE){var q=QUEUE[p];changes.push(q.del?{path:p,del:true}:{path:p,b64:q.b64})}
+gitCommit(changes).then(function(){QUEUE={};setSync('ok','آخر رفع: '+new Date().toLocaleTimeString('en-US')+' (بيانات + ملفات)');banner()}).catch(function(e){setSync('err',String(e.message||e));banner()})}
 function pullRemote(){var c=cfg();
-var p=c.token?ghGet().then(function(j){if(!j||!j.content)return null;try{return JSON.parse(b64d(String(j.content).replace(/\n/g,'')))}catch(e){return null}})
-:http('GET','https://raw.githubusercontent.com/'+(c.repo||'AHMEDBRZAN/TART')+'/'+(c.branch||'main')+'/'+RK+'?t='+Date.now()).then(function(r){return (r.status>=200&&r.status<300)?r.json:null});
-return p.then(function(o){return unpack(o)}).catch(function(){return null})}
+var p=c.token?http('GET',apiURL()+'?ref='+branch()+'&t='+Date.now(),ghH(),null).then(function(r){if(r.status===200&&r.json&&r.json.content){try{return JSON.parse(b64dec(r.json.content))}catch(e){return null}}return null})
+:http('GET',rawURL()+'?t='+Date.now(),null,null).then(function(r){if(r.status===200){try{return JSON.parse(r.text)}catch(e){}}return null});
+return p.then(function(f){if(f&&f.plain&&f.items)return f;return null}).catch(function(){return null})}
 function reconcile(){pullRemote().then(function(r){
-if(!r){if(cfg().token&&(S.data.rev||0)>0)pushNow();else setSync(cfg().token?'ok':'off');banner();return}
-if((r.rev||0)>(S.data.rev||0)){var tok=cfg().token,views=cfg().views;S.data=r;if(!S.data.cfg)S.data.cfg={};if(tok&&!S.data.cfg.token)S.data.cfg.token=tok;if(!S.data.cfg.repo)S.data.cfg.repo='AHMEDBRZAN/TART';if(!S.data.cfg.branch)S.data.cfg.branch='main';if(!S.data.cfg.views)S.data.cfg.views=views||[];saveLocal();route();setSync('ok','تم جلب الأحدث من المستودع');banner()}
-else if((S.data.rev||0)>(r.rev||0)){pushNow()}
+if(!r){if(cfg().token&&((S.data.rev||0)>0||Object.keys(QUEUE).length))pushNow();else setSync(cfg().token?'ok':'off');banner();return}
+if((r.rev||0)>(S.data.rev||0)){adopt(r);if(entered)route();setSync('ok','تم جلب الأحدث من المستودع');banner();if(Object.keys(QUEUE).length)pushNow()}
+else if((S.data.rev||0)>(r.rev||0)||Object.keys(QUEUE).length){pushNow()}
 else{setSync(cfg().token?'ok':'off');banner()}})}
-window.addEventListener('online',function(){if(S&&cfg().token)reconcile()});
+window.addEventListener('online',function(){if(entered&&cfg().token)reconcile()});
 function mutate(fn){fn(S.data);S.data.rev=(S.data.rev||0)+1;S.data.updatedAt=Date.now();saveLocal();route();schedulePush()}
+/* ===== جلب ملف PDF (محلي ثم المستودع) ===== */
+function openFileBlob(path){var c=FILES[path];if(c&&c.b64)return Promise.resolve(b64toBlob(c.b64));
+if(cfg().token)return http('GET',apiURL('/contents/'+path)+'?ref='+branch(),ghH(),null).then(function(r){if(r.status!==200||!r.json||!r.json.content)throw new Error('fetch '+r.status);var b64=String(r.json.content).replace(/\s/g,'');FILES[path]={id:path,b64:b64,name:path.split('/').pop(),size:0,addedAt:today()};fPut(FILES[path]).catch(function(){});return b64toBlob(b64)});
+return httpBuf('GET',rawURL(path),null).then(function(r){if(r.status!==200||!r.buf)throw new Error('fetch '+r.status);var b64=bufToB64(r.buf);FILES[path]={id:path,b64:b64,name:path.split('/').pop(),size:r.buf.byteLength||0,addedAt:today()};fPut(FILES[path]).catch(function(){});return new Blob([r.buf],{type:'application/pdf'})})}
+/* ===== ترحيل ملفات النسخة السابقة ===== */
+function migrateFiles(){var byIdFn=function(id){var a=S.data.items;for(var i=0;i<a.length;i++)if(a[i].id===id)return a[i];return null};
+var moved=[];var chain=Promise.resolve();
+for(var k in FILES){var m=k.match(/^([^:]+):(\d+)$/);if(!m)continue;var rec=FILES[k];var ben=byIdFn(m[1]);if(!ben||!rec||!rec.b64)continue;
+var n=+m[2];var path='pdfs/'+m[1]+'-'+n+'.pdf';
+ben.items=ben.items||{};ben.items[n]=ben.items[n]||{};
+if(!ben.items[n].file){ben.items[n].file={name:rec.name,size:rec.size,addedAt:rec.addedAt||today(),path:path};
+FILES[path]={id:path,b64:rec.b64,name:rec.name,size:rec.size,addedAt:rec.addedAt||today()};QUEUE[path]={b64:rec.b64};moved.push(k);
+(function(oldK,newRec){chain=chain.then(function(){return fPut(newRec).then(function(){return fDel(oldK)})})})(k,FILES[path])}}
+if(moved.length){S.data.rev=(S.data.rev||0)+1;S.data.updatedAt=Date.now();saveLocal()}
+return chain.then(function(){return moved.length})}
 /* ===== واجهة ===== */
 function toast(m,act,fn){var t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.appendChild(document.createTextNode(m));
 if(act){var b=document.createElement('button');b.type='button';b.textContent=act;b.onclick=function(){rm(t);fn()};t.appendChild(b)}
@@ -386,104 +416,99 @@ var paintThm=function(){$('thm').innerHTML=isDark()?SUN:MOON};
 $('thm').addEventListener('click',function(){var n=isDark()?'light':'dark';document.documentElement.setAttribute('data-theme',n);try{localStorage.setItem('jw-theme',n)}catch(e){}paintThm()});
 paintThm();
 function banner(){var b=$('banner');
-if(!cfg().token)b.innerHTML='<div class="banner"><span><b>الحفظ التلقائي في المستودع غير مفعّل.</b> أضف رمز GitHub من الإعدادات ليُرفع كل جديد تلقائياً إلى <b dir="ltr">'+esc(cfg().repo||'AHMEDBRZAN/TART')+'</b>.</span><button class="btn p" id="bset" type="button" style="height:40px">الإعدادات</button></div>';
+if(!cfg().token)b.innerHTML='<div class="banner"><span><b>الحفظ التلقائي في المستودع غير مفعّل.</b> أضف رمز GitHub من الإعدادات ليُرفع كل جديد (بيانات + ملفات PDF) تلقائياً إلى <b dir="ltr">'+esc(repo())+'</b>.</span><button class="btn p" id="bset" type="button" style="height:40px">الإعدادات</button></div>';
 else if(SYNC.st==='err')b.innerHTML='<div class="banner red"><span><b>تعذر الرفع:</b> '+esc(SYNC.msg)+'</span><button class="btn p" id="bretry" type="button" style="height:40px">إعادة المحاولة</button></div>';
 else b.innerHTML='';
 var x=$('bset');if(x)x.onclick=settingsSheet;var y=$('bretry');if(y)y.onclick=pushNow}
 $('sync').addEventListener('click',function(){if(!cfg().token){settingsSheet();return}if(SYNC.st==='err'||SYNC.st==='dirty')pushNow();else reconcile()});
-var byId=function(id){for(var i=0;i<S.data.items.length;i++)if(S.data.items[i].id===id)return S.data.items[i];return null};
-function route(){if(!S)return;var h=decodeURIComponent(location.hash.slice(1));var b=h.indexOf('b-')===0?byId(h.slice(2)):null;
+var byId=function(id){var a=S.data.items;for(var i=0;i<a.length;i++)if(a[i].id===id)return a[i];return null};
+function route(){if(!entered)return;var h=decodeURIComponent(location.hash.slice(1));var b=h.indexOf('b-')===0?byId(h.slice(2)):null;
 if(b){$('home').hidden=true;$('detail').hidden=false;detail(b);scrollTo(0,0)}
 else{$('detail').hidden=true;$('home').hidden=false;home()}}
 window.addEventListener('hashchange',route);
 function home(){
-var A=S.data.items,tot=A.reduce(function(s,b){return s+(+b.amount||0)},0);
-var n={prog:0,done:0,inc:0};A.forEach(function(b){n[status(b)]++});
+var A=S.data.items,tot=0,i;for(i=0;i<A.length;i++)tot+=(+A[i].amount||0);
+var n={prog:0,done:0,inc:0};for(i=0;i<A.length;i++)n[status(A[i])]++;
 $('kpis').innerHTML='<div class="k soft"><span>عدد المستفيدين</span><b>'+A.length+'</b></div><div class="k soft"><span>إجمالي القروض المطلوبة</span><b>'+fmt(tot)+'</b></div><div class="k soft g"><span>اضبارة مكتملة</span><b>'+n.done+'</b></div><div class="k soft"><span>قيد الاستكمال</span><b>'+n.prog+'</b></div>';
-var cnt={};PIPE.forEach(function(p){cnt[p[0]]=0});A.forEach(function(b){cnt[stageNo(b)]++});var mx=Math.max.apply(null,[1].concat(Object.keys(cnt).map(function(k){return cnt[k]})));
+var cnt={};for(i=0;i<PIPE.length;i++)cnt[PIPE[i][0]]=0;for(i=0;i<A.length;i++)cnt[stageNo(A[i])]++;
+var mx=1;for(var k in cnt)if(cnt[k]>mx)mx=cnt[k];
 $('pipe').innerHTML=PIPE.map(function(p){var no=p[0],t=p[1];return'<button class="pr" type="button" data-s="'+no+'" aria-pressed="'+(stageF==String(no))+'"><i>'+no+'</i><span>'+esc(t)+'<span class="bar"><s style="width:'+(cnt[no]/mx*100)+'%"></s></span></span><b>'+cnt[no]+'</b></button>'}).join('');
 $('seg').innerHTML=[['all','الكل',A.length],['prog','قيد الاستكمال',n.prog],['done','مكتملة',n.done],['inc','لم تكتمل',n.inc]].map(function(x){return'<button type="button" data-f="'+x[0]+'" aria-pressed="'+(filt===x[0])+'">'+x[1]+' '+x[2]+'</button>'}).join('');
-renderViews();bulkBar();list()}
-function renderViews(){
-var v=cfg().views||[];
-$('views').innerHTML=v.map(function(x,i){return'<button class="vchip" type="button" data-v="'+i+'">'+esc(x.name)+'<b data-x="'+i+'">×</b></button>'}).join('')+'<button class="vchip vadd" type="button" id="vadd">＋ حفظ العرض الحالي</button>';
-var a=$('vadd');if(a)a.onclick=function(){openSheet('<h3>حفظ العرض الحالي</h3><p>يحفظ البحث والفلتر والترتيب كعرض سريع.</p>'+fld('v_name','اسم العرض','')+'<div class="acts2 rf"><button class="btn p" id="vs" type="button">حفظ</button><button class="btn" id="vc" type="button">إلغاء</button></div>');$('vc').onclick=closeSheet;$('vs').onclick=function(){var n=$('v_name').value.trim();if(!n)return;closeSheet();mutate(function(d){if(!d.cfg.views)d.cfg.views=[];d.cfg.views.push({name:n,filt:filt,stage:stageF,ord:$('ord').value,q:$('q').value})});toast('حُفظ العرض')}}}
-$('views').addEventListener('click',function(e){
-var x=e.target.closest('[data-x]');if(x){var i=+x.getAttribute('data-x');mutate(function(d){d.cfg.views.splice(i,1)});return}
-var c=e.target.closest('[data-v]');if(!c)return;var v=cfg().views[+c.getAttribute('data-v')];if(!v)return;
-filt=v.filt||'all';stageF=v.stage||'';$('ord').value=v.ord||'new';$('q').value=v.q||'';home();toast('طُبّق العرض: '+v.name)});
-function bulkBar(){var n=Object.keys(SEL).length;$('bulkbar').hidden=!(bulkMode&&n>0);$('bulkcount').textContent=n+' محدد';$('bulk').className='btn'+(bulkMode?' on':'');$('bulk').textContent=bulkMode?'إيقاف التحديد':'تحديد متعدد'}
-$('bulk').addEventListener('click',function(){bulkMode=!bulkMode;SEL={};bulkBar();list()});
-$('bulkoff').addEventListener('click',function(){bulkMode=false;SEL={};bulkBar();list()});
-$('bulkdel').addEventListener('click',function(){
-var ids=Object.keys(SEL);if(!ids.length)return;
-confirmSheet('حذف '+ids.length+' مستفيد؟','يمكن التراجع خلال 8 ثوانٍ.',function(){
-var removed=[];ids.forEach(function(id){var b=byId(id);if(b)removed.push({ben:b,index:S.data.items.indexOf(b)})});
-var recs=[];removed.forEach(function(r){for(var i=1;i<=10;i++){var f=fileOf(r.ben,i);if(f){recs.push(f);delete FILES[f.id]}}});
-mutate(function(d){d.items=d.items.filter(function(x){return ids.indexOf(x.id)<0})});
-SEL={};bulkBar();location.hash='';
-var timer=setTimeout(function(){recs.forEach(function(r){fDel(r.id).catch(function(){})})},8000);
-toast('حُذف '+removed.length+' مستفيد','تراجع',function(){clearTimeout(timer);mutate(function(d){removed.sort(function(a,b){return a.index-b.index}).forEach(function(r){d.items.splice(Math.min(r.index,d.items.length),0,r.ben)});recs.forEach(function(f){FILES[f.id]=f})});toast('تمت الاستعادة ✔')})})});
+list()}
 function list(){
 var t=norm($('q').value);var r=S.data.items.filter(function(b){return(filt==='all'||status(b)===filt)&&(!stageF||String(stageNo(b))===stageF)&&(!t||norm([b.name,b.mother,b.unit,b.complex,b.dept,b.bank,b.phone,b.nid,b.gname,b.gphone].join(' ')).indexOf(t)>=0)});
 var o=$('ord').value;r.sort(o==='name'?function(a,b){return a.name.localeCompare(b.name,'ar')}:o==='amt'?function(a,b){return(b.amount||0)-(a.amount||0)}:o==='prog'?function(a,b){return progress(b)-progress(a)||(b.created||'').localeCompare(a.created||'')}:function(a,b){return(b.created||'').localeCompare(a.created||'')||b.id.localeCompare(a.id)});
 $('list').innerHTML=r.length?r.map(function(b,i){var s=status(b),on=doneN(b),fc=filesN(b),segs='';for(var k=0;k<10;k++)segs+='<s class="'+(k<on?'on':'')+'"></s>';
-var lead=bulkMode?'<span class="ck">'+(SEL[b.id]?'✓':'')+'</span>':'<span class="av">'+esc((b.name||'?').trim()[0])+'</span>';
-return'<button class="row soft rise'+(SEL[b.id]?' sel':'')+'" style="animation-delay:'+Math.min(i*40,400)+'ms" data-id="'+esc(b.id)+'">'+lead+'<span><span class="nm">'+esc(b.name)+'</span><span class="meta"><span>وحدة '+esc(b.unit||'—')+'</span><span>'+esc(b.dept||'')+'</span><span dir="ltr">'+esc(b.phone||'')+'</span>'+(fc?'<span>📎 '+fc+' ملف</span>':'')+'</span><span class="pb '+s+'">'+segs+'</span><span class="meta" style="margin-top:6px"><span class="chip '+s+'">'+ST[s]+'</span><span>'+esc(curLabel(b))+'</span></span></span><span class="amt"><b>'+fmt(b.amount)+' <small>د.ع</small></b><small>'+on+'/10 · '+progress(b)+'%</small></span></button>'}).join(''):'<div class="empty soft">'+(S.data.items.length?'لا توجد معاملات مطابقة':'لا يوجد مستفيدون بعد.<br><br><button class="btn p" id="emptyAdd" type="button">＋ إضافة مستفيد</button> <button class="btn" id="emptyImp" type="button">⬆ استيراد Excel</button>')+'</div>';
+return'<button class="row soft rise" style="animation-delay:'+Math.min(i*40,400)+'ms" data-id="'+esc(b.id)+'"><span class="av">'+esc((b.name||'?').trim()[0])+'</span><span><span class="nm">'+esc(b.name)+'</span><span class="meta"><span>وحدة '+esc(b.unit||'—')+'</span><span>'+esc(b.dept||'')+'</span><span dir="ltr">'+esc(b.phone||'')+'</span>'+(fc?'<span>📎 '+fc+' ملف</span>':'')+'</span><span class="pb '+s+'">'+segs+'</span><span class="meta" style="margin-top:6px"><span class="chip '+s+'">'+ST[s]+'</span><span>'+esc(curLabel(b))+'</span></span></span><span class="amt"><b>'+fmt(b.amount)+' <small>د.ع</small></b><small>'+on+'/10 · '+progress(b)+'%</small></span></button>'}).join(''):'<div class="empty soft">'+(S.data.items.length?'لا توجد معاملات مطابقة':'لا يوجد مستفيدون بعد.<br><br><button class="btn p" id="emptyAdd" type="button">＋ إضافة مستفيد</button> <button class="btn" id="emptyImp" type="button">⬆ استيراد Excel</button>')+'</div>';
 var ea=$('emptyAdd');if(ea)ea.onclick=function(){formSheet()};var ei=$('emptyImp');if(ei)ei.onclick=importSheet}
-$('list').addEventListener('click',function(e){var r=e.target.closest('.row');if(!r)return;var id=r.dataset.id;
-if(bulkMode){if(SEL[id])delete SEL[id];else SEL[id]=1;bulkBar();list();return}
-location.hash='b-'+id});
-$('pipe').addEventListener('click',function(e){var b=e.target.closest('.pr');if(!b)return;stageF=stageF===b.dataset.s?'':b.dataset.s;home()});
-$('seg').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;filt=b.dataset.f;home()});
+$('list').addEventListener('click',function(e){var r=e.target.closest('.row');if(r)location.hash='b-'+r.getAttribute('data-id')});
+$('pipe').addEventListener('click',function(e){var b=e.target.closest('.pr');if(!b)return;stageF=stageF===b.getAttribute('data-s')?'':b.getAttribute('data-s');home()});
+$('seg').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;filt=b.getAttribute('data-f');home()});
 $('q').addEventListener('input',list);$('ord').addEventListener('change',list);
 var kv=function(l,v,w){return'<div class="kv'+(w?' w':'')+'"><span>'+l+'</span><b>'+(v||'—')+'</b></div>'};
 var tel=function(n){return n?'<a href="tel:'+esc(String(n).replace(/[^\d+]/g,''))+'">'+esc(n)+'</a>':'—'};
 function itemRow(b,n){
-var it=(b.items||{})[n]||{},d=!!it.ok,c=!d&&n===stageNo(b)&&status(b)==='prog',f=fileOf(b,n);
-var fx=f?'<div class="fx"><span>📎</span><span class="fn">'+esc(f.name)+'</span><small>'+sz(f.size)+' · '+fd(f.addedAt)+'</small><span class="sp"></span><button class="fbtn" type="button" data-a="view" data-n="'+n+'">عرض</button><button class="fbtn" type="button" data-a="dl" data-n="'+n+'">تنزيل</button><button class="fbtn" type="button" data-a="up" data-n="'+n+'">استبدال</button><button class="fbtn d" type="button" data-a="rm" data-n="'+n+'">حذف</button></div>':'<div class="fx"><small>لا يوجد ملف PDF لهذه الفقرة</small><span class="sp"></span><button class="fbtn" type="button" data-a="up" data-n="'+n+'">⬆ رفع PDF</button></div>';
+var it=(b.items||{})[n]||{},d=!!it.ok,c=!d&&n===stageNo(b)&&status(b)==='prog',f=fileMeta(b,n);
+var fx=f?'<div class="fx"><span>📎</span><span class="fn">'+esc(f.name)+'</span><small>'+sz(f.size||0)+' · '+fd(f.addedAt)+' · في المستودع</small><span class="sp"></span><button class="fbtn" type="button" data-a="view" data-n="'+n+'">عرض</button><button class="fbtn" type="button" data-a="dl" data-n="'+n+'">تنزيل</button><button class="fbtn" type="button" data-a="up" data-n="'+n+'">استبدال</button><button class="fbtn d" type="button" data-a="rm" data-n="'+n+'">حذف</button></div>':'<div class="fx"><small>لا يوجد ملف PDF لهذه الفقرة</small><span class="sp"></span><button class="fbtn" type="button" data-a="up" data-n="'+n+'">⬆ رفع PDF</button></div>';
 return'<div class="st '+(d?'d':'')+' '+(c?'c':'')+'"><button class="dotb" type="button" data-a="tog" data-n="'+n+'" aria-label="'+esc(ITEMS[n-1][0])+'">'+(d?CHECK:n)+'</button><div class="sb" role="button" tabindex="0" data-a="edit" data-n="'+n+'"><b>'+esc(ITEMS[n-1][0])+'</b>'+(ITEMS[n-1][1]?'<small>'+esc(ITEMS[n-1][1])+'</small>':'')+(c?'<span class="cb">الفقرة الحالية</span>':'')+(d&&it.date?' <span class="sd">'+fd(it.date)+'</span>':'')+(it.note?'<small class="sn">'+esc(it.note)+'</small>':'')+fx+'</div></div>'}
 function detail(b){
 var s=status(b),inc=b.inc||{},segs='';for(var i=0;i<10;i++)segs+='<s class="'+(i<doneN(b)?'on':'')+'"></s>';
 var fin='<div class="st '+(s==='done'?'d':'')+'"><button class="dotb" type="button" '+(s!=='done'?'data-a="fin"':'disabled')+' aria-label="اكتمال الاضبارة" style="'+(s==='inc'?'background:var(--out);border-color:var(--out);color:#fff':'')+'">'+(s==='done'?CHECK:s==='inc'?'×':11)+'</button><div class="sb" '+(s!=='done'?'role="button" tabindex="0" data-a="fin"':'')+'><b>اكتمال الاضبارة</b><span class="chip '+s+'" style="margin-top:2px">'+(s==='done'?'اكتملت كل الفقرات':s==='inc'?'لم تكتمل':'تُحسب تلقائياً عند تأشير الفقرات العشر')+'</span>'+(inc.date?' <span class="sd">'+fd(inc.date)+'</span>':'')+(inc.note?'<small class="sn">'+esc(inc.note)+'</small>':'')+'</div></div>';
-$('detail').innerHTML='<button class="back" id="back" type="button">→ رجوع للقائمة</button><div class="sum rise"><span class="chip '+s+'">'+ST[s]+'</span><h2 style="margin-top:8px">'+esc(b.name)+'</h2><div class="am">'+fmt(b.amount)+' <small style="font-size:.45em">د.ع</small></div><div>القرض المطلوب · الدفعة المقدمة: '+fmt(b.down)+' د.ع · وحدة '+esc(b.unit||'—')+'</div><div style="margin-top:4px">'+esc(curLabel(b))+'</div><div class="pbw"><span class="pb '+s+'">'+segs+'</span><b class="num">'+doneN(b)+'/10</b></div><div class="acts rf"><button class="btn" type="button" data-a="prn">🖨 طباعة الاستمارة</button><button class="btn" type="button" data-a="editb">تعديل البيانات</button><button class="btn" type="button" data-a="delb">حذف</button></div></div><section class="blk soft"><h2>البيانات الكاملة للمستفيد</h2><div class="info" style="margin-top:6px"><div class="gt">أولاً: البيانات الشخصية للمستفيد (المشتري)</div>'+kv('الاسم الرباعي واللقب',esc(b.name))+kv('اسم الأم الثلاثي',esc(b.mother))+kv('تاريخ الولادة','<span dir="ltr">'+(fd(b.birthDate)||'—')+'</span>')+kv('محل الولادة',esc(b.birthPlace))+kv('الحالة الاجتماعية',esc(b.marital))+kv('رقم البطاقة الوطنية','<span dir="ltr">'+esc(b.nid||'—')+'</span>')+kv('رقم بطاقة السكن','<span dir="ltr">'+esc(b.hcard||'—')+'</span>')+kv('رقم الهاتف الفعال',tel(b.phone))+'<div class="gt">ثانياً: بيانات الوحدة السكنية المتعاقد عليها</div>'+kv('اسم المجمع السكني',esc(b.complex))+kv('رقم الوحدة السكنية','<span dir="ltr">'+esc(b.unit||'—')+'</span>')+kv('مقدار الدفعة المقدمة المسددة',moneyStr(b.down))+kv('المبلغ المتبقي (القرض المطلوب)',moneyStr(b.amount))+'<div class="gt">ثالثاً: الوضع الوظيفي والمالي وبيانات الكفيل</div>'+kv('الصفة الوظيفية',esc(b.job))+kv('دائرة / وزارة الانتساب',esc(b.dept))+kv('المصرف الموطن لديه الراتب',esc(b.bank))+kv('مقدار الراتب الاسمي',moneyStr(b.salN))+kv('مقدار الراتب الكلي',moneyStr(b.salT))+kv('قرض سكني سابق له أو للزوج/الزوجة',esc(b.prev==='yes'?'نعم':'كلا (غير مستفيد سابقاً)'))+kv('اسم الكفيل الرباعي',esc(b.gname))+kv('دائرة عمل الكفيل',esc(b.gdept))+kv('الراتب الكلي للكفيل',moneyStr(b.gsal))+kv('رقم هاتف الكفيل',tel(b.gphone))+kv('تاريخ المعاملة (تلقائي)','<span dir="ltr">'+fd(b.created)+'</span>')+(b.note?kv('ملاحظات',esc(b.note),1):'')+'</div></section><section class="blk soft"><h2>محتويات الاضبارة</h2><p class="sub" style="margin-bottom:14px">اضغط الدائرة لتأشير الفقرة، النص لتعديل التاريخ والملاحظة، وارفع ملف PDF لكل فقرة (يأشّرها تلقائياً) — الملفات محفوظة في هذا المتصفح</p>'+ITEMS.map(function(_,i){return itemRow(b,i+1)}).join('')+fin+'</section>';
+$('detail').innerHTML='<button class="back" id="back" type="button">→ رجوع للقائمة</button><div class="sum rise"><span class="chip '+s+'">'+ST[s]+'</span><h2 style="margin-top:8px">'+esc(b.name)+'</h2><div class="am">'+fmt(b.amount)+' <small style="font-size:.45em">د.ع</small></div><div>القرض المطلوب · الدفعة المقدمة: '+fmt(b.down)+' د.ع · وحدة '+esc(b.unit||'—')+'</div><div style="margin-top:4px">'+esc(curLabel(b))+'</div><div class="pbw"><span class="pb '+s+'">'+segs+'</span><b class="num">'+doneN(b)+'/10</b></div><div class="acts rf"><button class="btn" type="button" data-a="prn">🖨 طباعة الاستمارة</button><button class="btn" type="button" data-a="editb">تعديل البيانات</button><button class="btn" type="button" data-a="delb">حذف</button></div></div><section class="blk soft"><h2>البيانات الكاملة للمستفيد</h2><div class="info" style="margin-top:6px"><div class="gt">أولاً: البيانات الشخصية للمستفيد (المشتري)</div>'+kv('الاسم الرباعي واللقب',esc(b.name))+kv('اسم الأم الثلاثي',esc(b.mother))+kv('تاريخ الولادة','<span dir="ltr">'+(fd(b.birthDate)||'—')+'</span>')+kv('محل الولادة',esc(b.birthPlace))+kv('الحالة الاجتماعية',esc(b.marital))+kv('رقم البطاقة الوطنية','<span dir="ltr">'+esc(b.nid||'—')+'</span>')+kv('رقم بطاقة السكن','<span dir="ltr">'+esc(b.hcard||'—')+'</span>')+kv('رقم الهاتف الفعال',tel(b.phone))+'<div class="gt">ثانياً: بيانات الوحدة السكنية المتعاقد عليها</div>'+kv('اسم المجمع السكني',esc(b.complex))+kv('رقم الوحدة السكنية','<span dir="ltr">'+esc(b.unit||'—')+'</span>')+kv('مقدار الدفعة المقدمة المسددة',moneyStr(b.down))+kv('المبلغ المتبقي (القرض المطلوب)',moneyStr(b.amount))+'<div class="gt">ثالثاً: الوضع الوظيفي والمالي وبيانات الكفيل</div>'+kv('الصفة الوظيفية',esc(b.job))+kv('دائرة / وزارة الانتساب',esc(b.dept))+kv('المصرف الموطن لديه الراتب',esc(b.bank))+kv('مقدار الراتب الاسمي',moneyStr(b.salN))+kv('مقدار الراتب الكلي',moneyStr(b.salT))+kv('قرض سكني سابق له أو للزوج/الزوجة',esc(b.prev==='yes'?'نعم':'كلا (غير مستفيد سابقاً)'))+kv('اسم الكفيل الرباعي',esc(b.gname))+kv('دائرة عمل الكفيل',esc(b.gdept))+kv('الراتب الكلي للكفيل',moneyStr(b.gsal))+kv('رقم هاتف الكفيل',tel(b.gphone))+kv('تاريخ المعاملة (تلقائي)','<span dir="ltr">'+fd(b.created)+'</span>')+(b.note?kv('ملاحظات',esc(b.note),1):'')+'</div></section><section class="blk soft"><h2>محتويات الاضبارة</h2><p class="sub" style="margin-bottom:14px">اضغط الدائرة لتأشير الفقرة، النص لتعديل التاريخ والملاحظة، وارفع ملف PDF لكل فقرة — يُنشر الملف في مجلد <b dir="ltr">pdfs/</b> بالمستودع تلقائياً</p>'+ITEMS.map(function(_,i){return itemRow(b,i+1)}).join('')+fin+'</section>';
 $('back').onclick=function(){location.hash=''}}
 var pendingBen=null,pendingFile=null;
+function undoBen(){if(!pendingBen)return;var p=pendingBen;pendingBen=null;clearTimeout(p.timer);
+for(var i=0;i<p.metas.length;i++){delete QUEUE[p.metas[i].path];if(p.recs[i])FILES[p.metas[i].path]=p.recs[i]}
+mutate(function(d){d.items.splice(Math.min(p.index,d.items.length),0,p.ben)});toast('تمت الاستعادة ✔')}
+function undoFile(){if(!pendingFile)return;var p=pendingFile;pendingFile=null;clearTimeout(p.timer);
+delete QUEUE[p.meta.path];if(p.rec)FILES[p.meta.path]=p.rec;
+mutate(function(){p.ben.items[p.n].file=p.meta});toast('تمت استعادة الملف ✔')}
 $('detail').addEventListener('click',function(e){
 var t=e.target.closest('[data-a]');if(!t)return;var b=byId(decodeURIComponent(location.hash.slice(3)));if(!b)return;
-var a=t.dataset.a,n=+t.dataset.n;
+var a=t.getAttribute('data-a'),n=+t.getAttribute('data-n');
 if(a==='prn'){printBen(b);return}
-if(a==='view'||a==='dl'){var f=fileOf(b,n);if(!f)return;try{var blob=dataBlob(f.data);var url=URL.createObjectURL(blob);if(a==='view'){var w=window.open(url,'_blank');if(!w)toast('المتصفح منع فتح نافذة — استخدم تنزيل')}else{var x=document.createElement('a');x.href=url;x.download=f.name;document.body.appendChild(x);x.click();rm(x)}setTimeout(function(){URL.revokeObjectURL(url)},60000)}catch(err){toast('تعذر فتح الملف')}return}
+if(a==='view'||a==='dl'){var f=fileMeta(b,n);if(!f)return;toast('جاري فتح الملف…');
+openFileBlob(f.path).then(function(blob){var url=URL.createObjectURL(blob);
+if(a==='view'){var w=window.open(url,'_blank');if(!w)toast('المتصفح منع فتح نافذة — استخدم تنزيل')}
+else{var x=document.createElement('a');x.href=url;x.download=f.name;document.body.appendChild(x);x.click();rm(x)}
+setTimeout(function(){URL.revokeObjectURL(url)},60000)}).catch(function(){toast('تعذر جلب الملف من المستودع')});return}
 if(a==='tog'){mutate(function(){b.items=b.items||{};var x=b.items[n]||(b.items[n]={});if(x.ok){x.ok=false;x.date=''}else{x.ok=true;x.date=today()}})}
 else if(a==='edit')itemSheet(b,n);
 else if(a==='fin')finSheet(b);
 else if(a==='editb')formSheet(b);
 else if(a==='up')pickFile(b,n);
-else if(a==='rm'){var f2=fileOf(b,n);if(!f2)return;delete FILES[f2.id];route();
-if(pendingFile){clearTimeout(pendingFile.timer);fDel(pendingFile.rec.id).catch(function(){})}
-pendingFile={rec:f2,timer:setTimeout(function(){fDel(f2.id).catch(function(){});pendingFile=null},8000)};
-toast('حُذف الملف — يمكن التراجع','تراجع',function(){if(!pendingFile)return;clearTimeout(pendingFile.timer);FILES[pendingFile.rec.id]=pendingFile.rec;pendingFile=null;route();toast('تمت استعادة الملف ✔')})}
-else if(a==='delb')confirmSheet('حذف المستفيد "'+b.name+'"؟','سيُحذف من القائمة والمستودع، مع إمكانية التراجع خلال 8 ثوانٍ.',function(){
-var idx=S.data.items.indexOf(b);var recs=[];for(var i=1;i<=10;i++){var r=fileOf(b,i);if(r){recs.push(r);delete FILES[r.id]}}
+else if(a==='rm'){var f2=fileMeta(b,n);if(!f2)return;var rec=FILES[f2.path]||null;
+delete b.items[n].file;delete FILES[f2.path];QUEUE[f2.path]={del:true};route();
+if(pendingFile){clearTimeout(pendingFile.timer)}
+pendingFile={ben:b,n:n,meta:f2,rec:rec,timer:setTimeout(function(){pendingFile=null},8000)};
+toast('حُذف الملف وسيُحذف من المستودع عند الرفع — يمكن التراجع','تراجع',undoFile)}
+else if(a==='delb')confirmSheet('حذف المستفيد "'+b.name+'"؟','سيُحذف من القائمة والمستودع مع ملفات PDF الخاصة به، مع إمكانية التراجع خلال 8 ثوانٍ.',function(){
+var idx=S.data.items.indexOf(b);var metas=[],recs=[];
+for(var i=1;i<=10;i++){var m=fileMeta(b,i);if(m){metas.push(m);recs.push(FILES[m.path]||null);delete FILES[m.path];QUEUE[m.path]={del:true}}}
 mutate(function(d){d.items=d.items.filter(function(x){return x.id!==b.id})});location.hash='';
-if(pendingBen){clearTimeout(pendingBen.timer);pendingBen.recs.forEach(function(r){fDel(r.id).catch(function(){})})}
-pendingBen={ben:b,index:idx,recs:recs,timer:setTimeout(function(){recs.forEach(function(r){fDel(r.id).catch(function(){})});pendingBen=null},8000)};
-toast('حُذف المستفيد','تراجع',function(){if(!pendingBen)return;var p=pendingBen;pendingBen=null;clearTimeout(p.timer);mutate(function(d){d.items.splice(Math.min(p.index,d.items.length),0,p.ben)});p.recs.forEach(function(r){FILES[r.id]=r});toast('تمت الاستعادة ✔')})})});
+if(pendingBen){clearTimeout(pendingBen.timer)}
+pendingBen={ben:b,index:idx,metas:metas,recs:recs,timer:setTimeout(function(){for(var q=0;q<metas.length;q++)fDel(metas[q].path).catch(function(){});pendingBen=null},8000)};
+toast('حُذف المستفيد','تراجع',undoBen)})});
 $('detail').addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target.matches('.sb[role="button"]')){e.preventDefault();e.target.click()}});
 function pickFile(b,n){var inp=document.createElement('input');inp.type='file';inp.accept='application/pdf,.pdf';
 inp.onchange=function(){var f=inp.files[0];if(!f)return;
 if(f.type!=='application/pdf'&&!/\.pdf$/i.test(f.name)){toast('المسموح رفع ملف PDF فقط');return}
-if(f.size>40*1048576){toast('حجم الملف أكبر من 40MB');return}
-toast('جاري حفظ الملف…');
-readDataURL(f).then(function(d){var rec={id:b.id+':'+n,benId:b.id,n:n,name:f.name,size:f.size,addedAt:today(),data:d};return fPut(rec).then(function(){FILES[rec.id]=rec;return mutate(function(){b.items=b.items||{};var x=b.items[n]||(b.items[n]={});if(!x.ok){x.ok=true;x.date=today()}})})}).then(function(){toast('تم رفع الملف وتأشير الفقرة ✔')}).catch(function(){toast('تعذر حفظ الملف في هذا المتصفح')})};
+if(f.size>25*1048576){toast('حجم الملف أكبر من 25MB — اضغطه ثم أعد الرفع');return}
+toast('جاري تجهيز الملف للنشر…');
+readB64(f).then(function(b64){var path='pdfs/'+b.id+'-'+n+'.pdf';
+var meta={name:f.name,size:f.size,addedAt:today(),path:path};
+FILES[path]={id:path,b64:b64,name:f.name,size:f.size,addedAt:today()};QUEUE[path]={b64:b64};
+return fPut(FILES[path]).catch(function(){}).then(function(){return mutate(function(){b.items=b.items||{};var x=b.items[n]||(b.items[n]={});x.file=meta;if(!x.ok){x.ok=true;x.date=today()}})})})
+.then(function(){toast('تم رفع الملف وتأشير الفقرة — سيُنشر في المستودع ✔')}).catch(function(){toast('تعذر تجهيز الملف')})};
 inp.click()}
 /* ===== النوافذ ===== */
 function openSheet(html,wide){lastFocus=document.activeElement;$('mdl').className='mdl'+(wide?' wide':'');$('mdl').innerHTML=html;$('ov').hidden=false;document.body.style.overflow='hidden';var f=$('mdl').querySelector('input,textarea,button');if(f&&matchMedia('(pointer:fine)').matches)f.focus()}
 function closeSheet(){$('ov').hidden=true;$('mdl').innerHTML='';document.body.style.overflow='';if(lastFocus&&lastFocus.focus)try{lastFocus.focus()}catch(e){}}
 $('ov').addEventListener('click',function(e){if(e.target===$('ov'))closeSheet()});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('ov').hidden)closeSheet()});
-$('mdl').addEventListener('click',function(e){var o=e.target.closest('.opt button');if(!o)return;var box=o.parentElement;box.dataset.v=o.dataset.v;var bs=box.querySelectorAll('button');for(var i=0;i<bs.length;i++)bs[i].setAttribute('aria-pressed',bs[i]===o?'true':'false')});
+$('mdl').addEventListener('click',function(e){var o=e.target.closest('.opt button');if(!o)return;var box=o.parentElement;box.setAttribute('data-v',o.getAttribute('data-v'));var bs=box.querySelectorAll('button');for(var i=0;i<bs.length;i++)bs[i].setAttribute('aria-pressed',bs[i]===o?'true':'false')});
 $('mdl').addEventListener('input',function(e){if(e.target.classList.contains('money')){var n=dig(e.target.value).replace(/\D/g,'');e.target.value=n?(+n).toLocaleString('en-US'):''}});
+var dv=function(id){var el=$(id);return el?el.getAttribute('data-v'):''};
 var fld=function(id,l,v,o){o=o||{};return'<div class="fld"><label for="'+id+'">'+l+'</label>'+(o.ta?'<textarea id="'+id+'">'+esc(v)+'</textarea>':'<input id="'+id+'" value="'+esc(v)+'" '+(o.type?'type="'+o.type+'"':'')+' '+(o.im?'inputmode="'+o.im+'"':'')+' '+(o.dir?'dir="'+o.dir+'"':'')+' '+(o.cls?'class="'+o.cls+'"':'')+' '+(o.ph?'placeholder="'+esc(o.ph)+'"':'')+' autocomplete="off">')+'</div>'};
 var opts=function(id,l,arr,val){return'<div class="fld"><label>'+l+'</label><div class="opt rf" id="'+id+'" data-v="'+esc(val)+'">'+arr.map(function(x){return'<button type="button" data-v="'+esc(x)+'" aria-pressed="'+(x===val)+'">'+esc(x)+'</button>'}).join('')+'</div></div>'};
 function confirmSheet(h,p,ok){openSheet('<h3>'+esc(h)+'</h3><p>'+esc(p)+'</p><div class="acts2 rf"><button class="btn d" id="cy" type="button">تأكيد</button><button class="btn" id="cn" type="button">إلغاء</button></div>');$('cn').onclick=closeSheet;$('cy').onclick=function(){closeSheet();ok()}}
@@ -495,17 +520,17 @@ $('fs').onclick=function(){var g=function(id){return $(id).value.trim()},mon=fun
 var name=g('f_name');if(!name){$('fe').textContent='اكتب الاسم الرباعي واللقب';return}
 if(!g('f_unit')){$('fe').textContent='اكتب رقم الوحدة السكنية';return}
 var amount=mon('f_amt');if(!amount){$('fe').textContent='اكتب مبلغ القرض المطلوب';return}
-var v={name:name,mother:g('f_mother'),birthDate:g('f_bd'),birthPlace:g('f_bp'),marital:$('o_mar').dataset.v,nid:dig(g('f_nid')),hcard:dig(g('f_hc')),phone:dig(g('f_ph')),complex:g('f_cx'),unit:dig(g('f_unit')),down:mon('f_down'),amount:amount,job:$('o_job').dataset.v,dept:g('f_dept'),bank:g('f_bank'),salN:mon('f_sn'),salT:mon('f_st'),prev:$('o_prev').dataset.v==='نعم'?'yes':'no',gname:g('f_gn'),gdept:g('f_gd'),gsal:mon('f_gs'),gphone:dig(g('f_gp')),note:g('f_note'),demo:false};
+var v={name:name,mother:g('f_mother'),birthDate:g('f_bd'),birthPlace:g('f_bp'),marital:dv('o_mar'),nid:dig(g('f_nid')),hcard:dig(g('f_hc')),phone:dig(g('f_ph')),complex:g('f_cx'),unit:dig(g('f_unit')),down:mon('f_down'),amount:amount,job:dv('o_job'),dept:g('f_dept'),bank:g('f_bank'),salN:mon('f_sn'),salT:mon('f_st'),prev:dv('o_prev')==='نعم'?'yes':'no',gname:g('f_gn'),gdept:g('f_gd'),gsal:mon('f_gs'),gphone:dig(g('f_gp')),note:g('f_note'),demo:false};
 closeSheet();
-if(nw){var id=newId();mutate(function(d){d.items.push(Object.assign({id:id,created:today(),items:{},inc:{}},v))});toast('تمت الإضافة — يُرفع للمستودع تلقائياً');location.hash='b-'+id}
-else{mutate(function(){Object.assign(b,v)});toast('تم حفظ التعديلات')}}}
+if(nw){var id=newId();mutate(function(d){d.items.push(assign({id:id,created:today(),items:{},inc:{}},v))});toast('تمت الإضافة — يُرفع للمستودع تلقائياً');location.hash='b-'+id}
+else{mutate(function(){assign(b,v)});toast('تم حفظ التعديلات')}}}
 $('add').onclick=function(){formSheet()};
 function itemSheet(b,n){var it=(b.items||{})[n]||{};
 openSheet('<h3>'+esc(ITEMS[n-1][0])+'</h3><p>'+esc(b.name)+(ITEMS[n-1][1]?' — '+esc(ITEMS[n-1][1]):'')+'</p><label class="sw"><input type="checkbox" id="s_d" '+(it.ok?'checked':'')+'>تمت هذه الفقرة (نعم)</label>'+fld('s_dt','تاريخ التأشير',it.date||today(),{type:'date'})+fld('s_n','ملاحظات',it.note||'',{ta:1})+'<div class="acts2 rf"><button class="btn p" id="fs" type="button">حفظ</button><button class="btn" id="fc" type="button">إلغاء</button></div>');
-$('fc').onclick=closeSheet;$('fs').onclick=function(){var d=$('s_d').checked,dt=$('s_dt').value,nt=$('s_n').value.trim();closeSheet();mutate(function(){b.items=b.items||{};b.items[n]={ok:d,date:d?(dt||today()):'',note:nt}})}}
+$('fc').onclick=closeSheet;$('fs').onclick=function(){var d=$('s_d').checked,dt=$('s_dt').value,nt=$('s_n').value.trim();closeSheet();mutate(function(){b.items=b.items||{};b.items[n]=assign(b.items[n]||{},{ok:d,date:d?(dt||today()):'',note:nt})})}}
 function finSheet(b){var inc=b.inc||{};var v=inc.on?'incomplete':'';
 openSheet('<h3>اكتمال الاضبارة</h3><p>'+esc(b.name)+' — تصبح "مكتملة" تلقائياً عند تأشير الفقرات العشر. هنا تُعلَّم "لم تكتمل" عند وجود مانع.</p><div class="opt rf" id="fo"><button type="button" data-v="" aria-pressed="'+(v==='')+'">قيد الاستكمال</button><button type="button" class="no" data-v="incomplete" aria-pressed="'+(v==='incomplete')+'">لم تكتمل</button></div>'+fld('s_dt','التاريخ',inc.date||today(),{type:'date'})+fld('s_n','ملاحظة (مثلاً سبب عدم الاكتمال)',inc.note||'',{ta:1})+'<div class="acts2 rf"><button class="btn p" id="fs" type="button">حفظ</button><button class="btn" id="fc" type="button">إلغاء</button></div>');
-$('fo').onclick=function(e){var x=e.target.closest('button');if(!x)return;v=x.dataset.v;var bs=$('fo').querySelectorAll('button');for(var i=0;i<bs.length;i++)bs[i].setAttribute('aria-pressed',bs[i]===x?'true':'false')};
+$('fo').onclick=function(e){var x=e.target.closest('button');if(!x)return;v=x.getAttribute('data-v');var bs=$('fo').querySelectorAll('button');for(var i=0;i<bs.length;i++)bs[i].setAttribute('aria-pressed',bs[i]===x?'true':'false')};
 $('fc').onclick=closeSheet;$('fs').onclick=function(){var dt=$('s_dt').value,nt=$('s_n').value.trim();closeSheet();mutate(function(){b.inc=v?{on:true,date:dt||today(),note:nt}:{}})}}
 /* ===== استيراد Excel ===== */
 function loadScript(src){return new Promise(function(res,rej){var s=document.createElement('script');s.src=src;s.onload=function(){res()};s.onerror=function(){rej(new Error('load'))};document.head.appendChild(s)})}
@@ -524,11 +549,11 @@ salN:num(r[16]),salT:num(r[17]),prev:clean(r[18]).indexOf('نعم')>=0?'yes':'no
 gname:multi(r[19]),gdept:multi(r[20]),gsal:gsal,gphone:fmtPhone(r[22]),items:{},inc:{},demo:false}}
 function importSheet(){
 var pending=null;
-openSheet('<h3>استيراد المستفيدين من Excel</h3><p>اختر ملف <b dir="ltr">.xlsx / .xls / .csv</b> بنفس ترتيب الأعمدة أدناه (نفس ملف «معلومات مبادرة»). يُنظَّف التاريخ والمبالغ والهواتف تلقائياً، وتُنشأ محتويات الاضبارة فارغة لكل مستفيد، ثم يُرفع الناتج للمستودع تلقائياً.</p><div class="map"><table><tr><th>#</th><th>العمود</th></tr>'+IMP_HEAD.map(function(h,i){return'<tr><td>'+(i+1)+'</td><td>'+esc(h)+'</td></tr>'}).join('')+'</table></div><div class="fld"><label>ملف البيانات</label><input id="ifile" type="file" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv"></div>'+opts('imode','طريقة الاستيراد',['دمج مع الحالي (تجاهل المكرر)','استبدال الكل'],'دمج مع الحالي (تجاهل المكرر)')+'<div id="iprev"></div><div class="fe" id="fe" role="alert"></div><div class="acts2 rf"><button class="btn p" id="ic" type="button" disabled>استيراد</button><button class="btn" id="itpl" type="button">تنزيل قالب فارغ</button><button class="btn" id="fc" type="button">إغلاق</button></div>',1);
+openSheet('<h3>استيراد المستفيدين من Excel</h3><p>اختر ملف <b dir="ltr">.xlsx / .xls / .csv</b> بنفس ترتيب الأعمدة أدناه (نفس ملف «معلومات مبادرة»). يُنظَّف التاريخ والمبالغ والهواتف تلقائياً، ثم يُرفع الناتج للمستودع تلقائياً.</p><div class="map"><table><tr><th>#</th><th>العمود</th></tr>'+IMP_HEAD.map(function(h,i){return'<tr><td>'+(i+1)+'</td><td>'+esc(h)+'</td></tr>'}).join('')+'</table></div><div class="fld"><label>ملف البيانات</label><input id="ifile" type="file" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv"></div>'+opts('imode','طريقة الاستيراد',['دمج مع الحالي (تجاهل المكرر)','استبدال الكل'],'دمج مع الحالي (تجاهل المكرر)')+'<div id="iprev"></div><div class="fe" id="fe" role="alert"></div><div class="acts2 rf"><button class="btn p" id="ic" type="button" disabled>استيراد</button><button class="btn" id="itpl" type="button">تنزيل قالب فارغ</button><button class="btn" id="fc" type="button">إغلاق</button></div>',1);
 $('fc').onclick=closeSheet;
 $('itpl').onclick=function(){var csv='\uFEFF'+IMP_HEAD.join(',')+'\n1,اسم المستفيد الرباعي,18,,اسم الأم الثلاثي,1980/1/1 - الناصرية,متزوج,198000000000,12345,07800000000,2026/11/18,53000000,100000000,موظف ملاك دائم,وزارة التربية,مصرف الرشيد,500000,900000,كلا,اسم الكفيل,دائرة الكفيل,800000,07811111111\n';var a=document.createElement('a');var url=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.href=url;a.download='قالب-استيراد-المستفيدين.csv';document.body.appendChild(a);a.click();rm(a);setTimeout(function(){URL.revokeObjectURL(url)},4000)};
 $('ifile').onchange=function(){var f=$('ifile').files[0];if(!f)return;pending=null;$('ic').disabled=true;$('iprev').innerHTML='';$('fe').textContent='جاري قراءة الملف…';
-ensureXLSX().then(function(){return readBuf(f)}).then(function(buf){
+ensureXLSX().then(function(){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(r.result)};r.onerror=function(){rej(r.error)};r.readAsArrayBuffer(f)})}).then(function(buf){
 var wb=XLSX.read(new Uint8Array(buf),{type:'array'});var ws=wb.Sheets[wb.SheetNames[0]];
 var rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:''});
 var start=0;if(rows.length&&String(rows[0][1]||'').indexOf('الاسم')>=0)start=1;
@@ -537,63 +562,69 @@ if(!out.length){$('fe').textContent='لم يُعثر على صفوف صالحة.
 pending=out;$('fe').textContent='';$('ic').disabled=false;
 $('iprev').innerHTML='<div class="prev">✔ جاهز للاستيراد: '+out.length+' مستفيد<ul>'+out.slice(0,6).map(function(x){return'<li>'+esc(x.name)+' — وحدة '+esc(x.unit||'—')+'</li>'}).join('')+(out.length>6?'<li>… و'+(out.length-6)+' آخرين</li>':'')+'</ul></div>';
 }).catch(function(){$('fe').textContent='تعذر قراءة الملف. تأكد من الاتصال بالإنترنت (لتحميل قارئ Excel) أو جرّب ملف CSV.'})};
-$('ic').onclick=function(){if(!pending)return;var mode=$('imode').dataset.v;var doIt=function(){var added=0,skip=0;closeSheet();
+$('ic').onclick=function(){if(!pending)return;var mode=dv('imode');var doIt=function(){var added=0,skip=0;closeSheet();
 mutate(function(d){
 if(mode==='استبدال الكل'){d.items=pending;added=pending.length}
-else{var seen={};d.items.forEach(function(x){seen[(x.unit||'')+'|'+norm(x.name)]=1});
-pending.forEach(function(x){var k=(x.unit||'')+'|'+norm(x.name);if(seen[k]){skip++}else{seen[k]=1;d.items.push(x);added++}})}});
+else{var seen={};for(var i=0;i<d.items.length;i++)seen[(d.items[i].unit||'')+'|'+norm(d.items[i].name)]=1;
+for(var j=0;j<pending.length;j++){var x=pending[j],k=(x.unit||'')+'|'+norm(x.name);if(seen[k]){skip++}else{seen[k]=1;d.items.push(x);added++}}}});
 location.hash='';toast('تم استيراد '+added+' مستفيد'+(skip?' (تجاهل '+skip+' مكرر)':'')+' — يُرفع للمستودع')};
 if(mode==='استبدال الكل')confirmSheet('استبدال جميع المستفيدين؟','سيُحذف الحالي ('+S.data.items.length+') ويُستبدل بـ '+pending.length+' من الملف.',doIt);else doIt()}}
 $('imp').onclick=importSheet;
 /* ===== تصدير / استيراد النسخ ===== */
-function exportSheet(){var txt=JSON.stringify(pack());
-openSheet('<h3>تصدير ونشر</h3><p>الحفظ التلقائي يرفع الملف <b dir="ltr">'+RK+'</b> إلى المستودع بعد كل تغيير. يمكنك أيضاً تنزيله أو نسخه يدوياً.</p><div class="acts2 rf"><button class="btn p" id="dl" type="button">تنزيل ملف النشر</button><button class="btn" id="cp" type="button">نسخ المحتوى</button><button class="btn" id="up" type="button">رفع الآن</button></div><p style="margin-top:16px">ملفات PDF محفوظة داخل هذا المتصفح. لنقلها إلى جهاز آخر استخدم <b>النسخة الاحتياطية الكاملة</b> ثم استوردها من الجهاز الآخر.</p><div class="acts2 rf"><button class="btn" id="bk" type="button">نسخة كاملة (مع PDF)</button><button class="btn" id="im" type="button">استيراد نسخة كاملة</button></div><div class="fe" id="fe" role="alert"></div><div class="acts2 rf"><button class="btn" id="fc" type="button">إغلاق</button></div>');
+function exportSheet(){var txt=JSON.stringify(seal());
+openSheet('<h3>تصدير ونشر</h3><p>كل تغيير (بيانات أو ملفات PDF) يُنشر تلقائياً في المستودع: البيانات في <b dir="ltr">'+RK+'</b> والملفات في مجلد <b dir="ltr">pdfs/</b>. يمكنك أيضاً الرفع اليدوي أو تنزيل نسخة.</p><div class="acts2 rf"><button class="btn p" id="up" type="button">رفع الآن</button><button class="btn" id="dl" type="button">تنزيل ملف البيانات</button><button class="btn" id="cp" type="button">نسخ المحتوى</button></div><p style="margin-top:16px">النسخة الكاملة تشمل البيانات + ملفات PDF المحفوظة على هذا الجهاز، وتُستخدم للنقل بين الأجهزة.</p><div class="acts2 rf"><button class="btn" id="bk" type="button">نسخة كاملة (مع PDF)</button><button class="btn" id="im" type="button">استيراد نسخة كاملة</button></div><div class="fe" id="fe" role="alert"></div><div class="acts2 rf"><button class="btn" id="fc" type="button">إغلاق</button></div>');
 $('fc').onclick=closeSheet;
 var down=function(name,text){try{var a=document.createElement('a');var url=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.href=url;a.download=name;document.body.appendChild(a);a.click();rm(a);setTimeout(function(){URL.revokeObjectURL(url)},4000);toast('تم تنزيل الملف')}catch(e){toast('تعذر التنزيل')}};
 $('dl').onclick=function(){down(RK,txt)};
 $('up').onclick=function(){closeSheet();pushNow()};
-$('cp').onclick=function(){var ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('تم نسخ المحتوى')}catch(e){toast('تعذر النسخ')}rm(ta)};
-$('bk').onclick=function(){var arr=[];for(var k in FILES)arr.push(FILES[k]);down('beneficiaries-backup-'+today().replace(/-/g,'')+'.json',JSON.stringify({app:'jw-ben-full',v:4,data:JSON.parse(txt),files:arr}))};
+$('cp').onclick=function(){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){toast('تم نسخ المحتوى')},function(){toast('تعذر النسخ')})}else{var ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('تم نسخ المحتوى')}catch(e){toast('تعذر النسخ')}rm(ta)}};
+$('bk').onclick=function(){var fl=[];for(var k in FILES)fl.push(FILES[k]);down('beneficiaries-backup-'+today().replace(/-/g,'')+'.json',JSON.stringify({app:'jw-ben-full',v:4,data:JSON.parse(txt),files:fl}))};
 $('im').onclick=function(){var inp=document.createElement('input');inp.type='file';inp.accept='.json,application/json';
 inp.onchange=function(){var f=inp.files[0];if(!f)return;
 readText(f).then(function(text){var j;try{j=JSON.parse(text)}catch(e){$('fe').textContent='الملف غير صالح';return}
-if(j.app!=='jw-ben-full'||!j.data){$('fe').textContent='هذا ليس ملف النسخة الكاملة';return}
-var d=unpack(j.data);if(!d){$('fe').textContent='تعذر قراءة النسخة';return}
-confirmSheet('استيراد النسخة الكاملة؟','ستُستبدل البيانات والملفات الحالية بمحتوى النسخة.',function(){var tok=cfg().token,views=cfg().views;S.data=d;if(!S.data.cfg)S.data.cfg={};if(tok&&!S.data.cfg.token)S.data.cfg.token=tok;if(!S.data.cfg.repo)S.data.cfg.repo='AHMEDBRZAN/TART';if(!S.data.cfg.branch)S.data.cfg.branch='main';if(!S.data.cfg.views)S.data.cfg.views=views||[];
-fWipe().catch(function(){}).then(function(){FILES={};var chain=Promise.resolve();(j.files||[]).forEach(function(r){chain=chain.then(function(){return fPut(r).then(function(){FILES[r.id]=r})})});return chain}).then(function(){S.data.rev=(S.data.rev||0)+1;S.data.updatedAt=Date.now();saveLocal();route();schedulePush();toast('تم الاستيراد ✔')})})})};
+if(j.app!=='jw-ben-full'||!j.data||!j.data.items){$('fe').textContent='هذا ليس ملف النسخة الكاملة';return}
+confirmSheet('استيراد النسخة الكاملة؟','ستُستبدل البيانات والملفات الحالية بمحتوى النسخة، ثم تُنشر في المستودع.',function(){adopt(j.data);
+fWipe().catch(function(){}).then(function(){FILES={};var chain=Promise.resolve();var fl=j.files||[];
+for(var i=0;i<fl.length;i++)(function(r){chain=chain.then(function(){FILES[r.id]=r;if(String(r.id).indexOf('pdfs/')===0)QUEUE[r.id]={b64:r.b64};return fPut(r)})})(fl[i]);
+return chain}).then(function(){S.data.rev=(S.data.rev||0)+1;S.data.updatedAt=Date.now();saveLocal();route();schedulePush();toast('تم الاستيراد وسيُنشر ✔')})})})
+.catch(function(){$('fe').textContent='تعذر قراءة الملف'})};
 inp.click()}}
 $('exp').onclick=exportSheet;
 /* ===== الإعدادات ===== */
 function settingsSheet(){var c=cfg();
-openSheet('<h3>الإعدادات</h3><p>رمز GitHub يُحفظ في هذا المتصفح فقط ولا يُرفع مع البيانات. أنشئ رمزاً (Fine-grained) بصلاحية <b dir="ltr">Contents: Read &amp; Write</b> على المستودع والصقه هنا ليُحفظ كل جديد تلقائياً. البيانات تُرفع مموّهة (ترميز) وليست مشفّرة بقوة — يُفضّل جعل المستودع خاصاً للبيانات الحساسة.</p>'+fld('c_tok','رمز GitHub (اتركه فارغاً لإبقاء المحفوظ)','',{type:'password',ph:c.token?'•••••••• محفوظ':'github_pat_…'})+'<div class="g2">'+fld('c_repo','المستودع (owner/name)',c.repo||'AHMEDBRZAN/TART',{dir:'ltr'})+fld('c_branch','الفرع',c.branch||'main',{dir:'ltr'})+'</div>'+fld('c_cx','اسم المجمع السكني الافتراضي',c.cx||'مجمع الجوهرة السكني')+'<div class="fe" id="fe" role="alert"></div><div class="acts2 rf"><button class="btn p" id="fs" type="button">حفظ</button><button class="btn" id="ft" type="button">اختبار الاتصال</button><button class="btn" id="fc" type="button">إلغاء</button></div><div class="acts2 rf"><button class="btn" id="fdemo" type="button">حذف بيانات الأمثلة</button><button class="btn d" id="wipe" type="button">حذف جميع البيانات المحلية</button></div>');
+openSheet('<h3>الإعدادات</h3><p>رمز GitHub يُحفظ في هذا المتصفح فقط. أنشئ رمزاً (Fine-granted) بصلاحية <b dir="ltr">Contents: Read &amp; Write</b> على المستودع والصقه هنا؛ عندها تُنشر البيانات وملفات PDF تلقائياً بعد كل تغيير.</p>'+fld('c_tok','رمز GitHub (اتركه فارغاً لإبقاء المحفوظ)','',{type:'password',ph:c.token?'•••••••• محفوظ':'github_pat_…'})+'<div class="g2">'+fld('c_repo','المستودع (owner/name)',c.repo||'AHMEDBRZAN/TART',{dir:'ltr'})+fld('c_branch','الفرع',c.branch||'main',{dir:'ltr'})+'</div>'+fld('c_cx','اسم المجمع السكني الافتراضي',c.cx||'مجمع الجوهرة السكني')+'<div class="fe" id="fe" role="alert"></div><div class="acts2 rf"><button class="btn p" id="fs" type="button">حفظ</button><button class="btn" id="ft" type="button">اختبار الاتصال</button><button class="btn" id="fc" type="button">إلغاء</button></div><div class="acts2 rf"><button class="btn" id="fdemo" type="button">حذف بيانات الأمثلة</button><button class="btn d" id="wipe" type="button">حذف جميع البيانات المحلية</button></div>');
 $('fc').onclick=closeSheet;
-var readCfg=function(){var tok=$('c_tok').value.trim()||c.token||'';return {token:tok,repo:$('c_repo').value.trim()||'AHMEDBRZAN/TART',branch:$('c_branch').value.trim()||'main',cx:$('c_cx').value.trim()||'مجمع الجوهرة السكني',views:c.views||[]}};
+var readCfg=function(){var tok=$('c_tok').value.trim()||c.token||'';return {token:tok,repo:$('c_repo').value.trim()||'AHMEDBRZAN/TART',branch:$('c_branch').value.trim()||'main',cx:$('c_cx').value.trim()||'مجمع الجوهرة السكني'}};
 $('ft').onclick=function(){var nc=readCfg();if(!nc.token){$('fe').textContent='أضف الرمز أولاً';return}$('fe').textContent='جاري الاختبار…';
-http('GET','https://api.github.com/repos/'+nc.repo,{'Authorization':'Bearer '+nc.token,'Accept':'application/vnd.github+json'}).then(function(r){if(r.status>=200&&r.status<300){$('fe').textContent='';toast('الاتصال ناجح ✔ — الرمز يملك صلاحية الوصول')}else{$('fe').textContent='فشل الاختبار: HTTP '+r.status+' — تأكد من الرمز واسم المستودع'}}).catch(function(){$('fe').textContent='تعذر الاتصال بالشبكة'})};
+http('GET','https://api.github.com/repos/'+nc.repo,{'Authorization':'Bearer '+nc.token,'Accept':'application/vnd.github+json'},null).then(function(r){if(r.status===200){$('fe').textContent='';toast('الاتصال ناجح ✔ — الرمز يملك صلاحية الوصول')}else{$('fe').textContent='فشل الاختبار: HTTP '+r.status+' — تأكد من الرمز واسم المستودع'}}).catch(function(){$('fe').textContent='تعذر الاتصال بالشبكة'})};
 $('fs').onclick=function(){var nc=readCfg();mutate(function(d){d.cfg=nc});closeSheet();toast('تم حفظ الإعدادات');if(nc.token)reconcile();else{setSync('off');banner()}};
-$('fdemo').onclick=function(){var n=S.data.items.filter(function(x){return x.demo}).length;if(!n){toast('لا توجد بيانات أمثلة');return}confirmSheet('حذف بيانات الأمثلة؟','سيُحذف '+n+' سجل تجريبي.',function(){mutate(function(d){d.items=d.items.filter(function(x){return!x.demo})});toast('حُذفت الأمثلة')})};
-$('wipe').onclick=function(){confirmSheet('حذف جميع البيانات المحلية؟','ستُحذف السجلات وكل ملفات PDF من هذا المتصفح. ملف المستودع لا يتأثر.',function(){fWipe().catch(function(){}).then(function(){try{localStorage.removeItem(LK);localStorage.removeItem(AK)}catch(e){}location.reload()})})}}
+$('fdemo').onclick=function(){var n=0;for(var i=0;i<S.data.items.length;i++)if(S.data.items[i].demo)n++;if(!n){toast('لا توجد بيانات أمثلة');return}confirmSheet('حذف بيانات الأمثلة؟','سيُحذف '+n+' سجل تجريبي.',function(){mutate(function(d){d.items=d.items.filter(function(x){return!x.demo})});toast('حُذفت الأمثلة')})};
+$('wipe').onclick=function(){confirmSheet('حذف جميع البيانات المحلية؟','ستُحذف السجلات ونسخ الملفات من هذا المتصفح. المستودع لا يتأثر.',function(){fWipe().catch(function(){}).then(function(){try{localStorage.removeItem(LK);localStorage.removeItem(AK)}catch(e){}location.reload()})})}}
 $('set').onclick=settingsSheet;
 /* ===== طباعة ===== */
 var mk=function(arr,val){return arr.map(function(o){return(o===val?'☑ ':'☐ ')+o}).join('‏   ')};
 function printBen(b){
 var V=function(x){return esc(x||'')},Mn=function(x){return moneyStr(x)};
 var row=function(l1,v1,l2,v2){return'<tr><td class="lb">'+l1+'</td><td>'+v1+'</td>'+(l2?'<td class="lb">'+l2+'</td><td>'+v2+'</td>':'<td class="lb"></td><td></td>')+'</tr>'};
-$('print').innerHTML='<div class="ph"><span>إدارة مجمع الجوهرة السكني</span><span>التاريخ : '+fd(b.created)+'</span></div><div class="ps">أولاً: البيانات الشخصية للمستفيد (المشتري)</div><table>'+row('الاسم الرباعي واللقب:',V(b.name),'اسم الأم الثلاثي:',V(b.mother))+row('تاريخ ومحل الولادة:',(fd(b.birthDate)?fd(b.birthDate)+' — ':'')+V(b.birthPlace),'الحالة الاجتماعية:',mk(MAR,b.marital))+row('رقم البطاقة الوطنية:',V(b.nid),'رقم بطاقة السكن:',V(b.hcard))+row('رقم الهاتف الفعال:',V(b.phone),'','')+'</table><div class="ps">ثانياً: بيانات الوحدة السكنية المتعاقد عليها</div><table>'+row('اسم المجمع السكني:',V(b.complex),'رقم الوحدة السكنية:',V(b.unit))+row('مقدار الدفعة المقدمة المسددة:',Mn(b.down),'المبلغ المتبقي (القرض المطلوب):',Mn(b.amount))+'</table><div class="ps">ثالثاً: الوضع الوظيفي والمالي وبيانات الكفيل</div><table>'+row('الصفة الوظيفية للمستفيد:',mk(JOB,b.job),'','')+row('دائرة / وزارة الانتساب:',V(b.dept),'المصرف الموطن لديه الراتب:',V(b.bank))+row('مقدار الراتب الاسمي:',Mn(b.salN),'مقدار الراتب الكلي:',Mn(b.salT))+row('هل سبق لك أو للزوج/الزوجة استلام قرض سكني سابق؟',mk(PRV,b.prev==='yes'?'نعم':'كلا (غير مستفيد سابقاً)'),'','')+row('اسم الكفيل الرباعي (إن وجد):',V(b.gname),'دائرة عمل الكفيل:',V(b.gdept))+row('الراتب الكلي للكفيل:',Mn(b.gsal),'رقم هاتف الكفيل:',V(b.gphone))+'</table><div class="ps">(( محتويات الاضبارة ))</div><table><tr><th style="width:8%">التسلسل</th><th>نوع الفقرة</th><th style="width:8%">نعم</th><th style="width:24%">ملف PDF</th><th style="width:26%">الملاحظات</th></tr>'+ITEMS.map(function(x,i){var it=(b.items||{})[i+1]||{},f=fileOf(b,i+1);return'<tr><td style="text-align:center">'+(i+1)+'</td><td>'+esc(x[0])+(x[1]?'<br><small>'+esc(x[1])+'</small>':'')+'</td><td style="text-align:center">'+(it.ok?'✔':'')+'</td><td>'+(f?'📎 '+esc(f.name):'—')+'</td><td>'+esc(it.note||'')+(it.ok&&it.date?'<br><small dir="ltr">'+fd(it.date)+'</small>':'')+'</td></tr>'}).join('')+'</table>'+(b.note?'<p><b>ملاحظات:</b> '+esc(b.note)+'</p>':'')+'<div class="pf">العنوان: ذي قار - ناصرية - تقاطع المنصورية - دور القضاة · 07866994044 · aljwhrtshrkt9@gmail.com</div>';
+$('print').innerHTML='<div class="ph"><span>إدارة مجمع الجوهرة السكني</span><span>التاريخ : '+fd(b.created)+'</span></div><div class="ps">أولاً: البيانات الشخصية للمستفيد (المشتري)</div><table>'+row('الاسم الرباعي واللقب:',V(b.name),'اسم الأم الثلاثي:',V(b.mother))+row('تاريخ ومحل الولادة:',(fd(b.birthDate)?fd(b.birthDate)+' — ':'')+V(b.birthPlace),'الحالة الاجتماعية:',mk(MAR,b.marital))+row('رقم البطاقة الوطنية:',V(b.nid),'رقم بطاقة السكن:',V(b.hcard))+row('رقم الهاتف الفعال:',V(b.phone),'','')+'</table><div class="ps">ثانياً: بيانات الوحدة السكنية المتعاقد عليها</div><table>'+row('اسم المجمع السكني:',V(b.complex),'رقم الوحدة السكنية:',V(b.unit))+row('مقدار الدفعة المقدمة المسددة:',Mn(b.down),'المبلغ المتبقي (القرض المطلوب):',Mn(b.amount))+'</table><div class="ps">ثالثاً: الوضع الوظيفي والمالي وبيانات الكفيل</div><table>'+row('الصفة الوظيفية للمستفيد:',mk(JOB,b.job),'','')+row('دائرة / وزارة الانتساب:',V(b.dept),'المصرف الموطن لديه الراتب:',V(b.bank))+row('مقدار الراتب الاسمي:',Mn(b.salN),'مقدار الراتب الكلي:',Mn(b.salT))+row('هل سبق لك أو للزوج/الزوجة استلام قرض سكني سابق؟',mk(PRV,b.prev==='yes'?'نعم':'كلا (غير مستفيد سابقاً)'),'','')+row('اسم الكفيل الرباعي (إن وجد):',V(b.gname),'دائرة عمل الكفيل:',V(b.gdept))+row('الراتب الكلي للكفيل:',Mn(b.gsal),'رقم هاتف الكفيل:',V(b.gphone))+'</table><div class="ps">(( محتويات الاضبارة ))</div><table><tr><th style="width:8%">التسلسل</th><th>نوع الفقرة</th><th style="width:8%">نعم</th><th style="width:24%">ملف PDF</th><th style="width:26%">الملاحظات</th></tr>'+ITEMS.map(function(x,i){var it=(b.items||{})[i+1]||{},f=fileMeta(b,i+1);return'<tr><td style="text-align:center">'+(i+1)+'</td><td>'+esc(x[0])+(x[1]?'<br><small>'+esc(x[1])+'</small>':'')+'</td><td style="text-align:center">'+(it.ok?'✔':'')+'</td><td>'+(f?'📎 '+esc(f.name):'—')+'</td><td>'+esc(it.note||'')+(it.ok&&it.date?'<br><small dir="ltr">'+fd(it.date)+'</small>':'')+'</td></tr>'}).join('')+'</table>'+(b.note?'<p><b>ملاحظات:</b> '+esc(b.note)+'</p>':'')+'<div class="pf">العنوان: ذي قار - ناصرية - تقاطع المنصورية - دور القضاة · 07866994044 · aljwhrtshrkt9@gmail.com</div>';
 window.print()}
-/* ===== الدخول الثابت + الحفظ ===== */
-function enter(){document.body.classList.remove('locked');rm($('gate'));$('app').hidden=false;syncPill();banner();loadFiles().then(route);reconcile()}
+/* ===== الدخول ===== */
 function remembered(){try{return localStorage.getItem(AK)==='1'}catch(e){return false}}
-S={data:loadLocal()||seedData()};
-if(!S.data.cfg)S.data.cfg={repo:'AHMEDBRZAN/TART',branch:'main',token:'',cx:'مجمع الجوهرة السكني',views:[]};
-if(!S.data.cfg.views)S.data.cfg.views=[];
-saveLocal();
+function enter(){if(entered)return;entered=true;document.body.classList.remove('locked');rm($('gate'));$('app').hidden=false;syncPill();banner();route();reconcile()}
 $('gf').addEventListener('submit',function(e){e.preventDefault();$('ge').textContent='';
 var u=$('gu').value,p=$('gp').value;
 if(norm(u)===norm('الجوهرة')&&dig(p).trim()==='1000'){try{localStorage.setItem(AK,'1')}catch(e2){}enter();toast('مرحباً بك — الدخول محفوظ على هذا الجهاز')}
 else{$('ge').textContent='اسم المستخدم أو كلمة السر غير صحيحة';var g=$('gf');g.classList.remove('shake');void g.offsetWidth;g.classList.add('shake');$('gp').select()}});
-if(remembered())enter();else $('gu').focus();
 $('out').addEventListener('click',function(){try{localStorage.removeItem(AK)}catch(e){}location.hash='';location.reload()});
+/* ===== الإقلاع ===== */
+S.data=loadLocal()||seedData();
+if(!S.data.cfg)S.data.cfg={repo:'AHMEDBRZAN/TART',branch:'main',token:'',cx:'مجمع الجوهرة السكني'};
+saveLocal();
+loadFiles().then(migrateFiles).then(function(moved){
+if(moved)toast('تم ترحيل '+moved+' ملف من النسخة السابقة وسيُنشر تلقائياً');
+return pullRemote()}).then(function(r){
+if(r&&(!S.data||(r.rev||0)>(S.data.rev||0)))adopt(r);
+if(remembered())enter();else $('gu').focus()}).catch(function(){if(remembered())enter();else $('gu').focus()});
 })();
 </script>
 </body>
