@@ -95,6 +95,7 @@ main{margin-top:-64px;position:relative;padding-bottom:112px}
 .conn.wait{background:var(--lav);border-color:var(--edge)}
 .conn.wait b{color:var(--lapis)}
 .conn .who{display:inline-flex;align-items:center;background:var(--card);border:1px solid var(--edge);border-radius:999px;padding:2px 12px;font:700 13px Cairo,sans-serif;direction:ltr}
+.conn .errmsg{display:block;width:100%;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;direction:ltr;text-align:left;color:var(--crimson);background:var(--card);border:1px dashed rgba(179,18,63,.4);border-radius:10px;padding:6px 8px;margin-top:4px;word-break:break-all}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-gap:14px}
 .k{padding:15px 18px;position:relative;overflow:hidden;transition:transform .18s}
 .k:hover{transform:translateY(-2px)}
@@ -404,6 +405,7 @@ function today(){var d=new Date();return d.getFullYear()+'-'+p2(d.getMonth()+1)+
 function time12(){var d=new Date(),h=d.getHours(),ap=h<12?'ص':'م';h=h%12;if(h===0){h=12;}return p2(h)+':'+p2(d.getMinutes())+' '+ap;}
 function stamp(){return fd(today())+' · '+time12();}
 function now(){return Date.now();}
+function delay(ms){return new Promise(function(r){setTimeout(r,ms);});}
 function dig(s){return String(s==null?'':s).replace(/[٠-٩]/g,function(d){return d.charCodeAt(0)-1632;}).replace(/[۰-۹]/g,function(d){return d.charCodeAt(0)-1776;});}
 function norm(s){return dig(s).trim().toLowerCase().replace(/[ً-ْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ');}
 function sz(n){return n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';}
@@ -491,13 +493,12 @@ function pathsOf(m){if(!m){return [];}var n=m.parts||1,a=[];for(var i=0;i<n;i++)
 function allPaths(b){var a=[];for(var n=1;n<=10;n++){var m=fileMeta(b,n);if(m){a=a.concat(pathsOf(m));}}return a;}
 
 /* ===== مفاتيح التخزين ===== */
-var TK='jw-gh-token',TU='jw-gh-user',KK='jw-enc-key';
+var TK='jw-gh-token',TU='jw-gh-user',TM='jw-gh-mail',KK='jw-enc-key';
 var LK='jw-ben-data',AK='jw-ben-auth',QK='jw-ben-queue',BK='jw-ben-base',LSK='jw-last-sync',LGK='jw-sync-log';
 var RK='beneficiaries.enc.json';
 function lsGet(k){try{return localStorage.getItem(k)||'';}catch(e){return '';}}
 function lsSet(k,v){try{if(v==null||v===''){localStorage.removeItem(k);}else{localStorage.setItem(k,v);}}catch(e){}}
 function ssGet(k){try{return sessionStorage.getItem(k)||'';}catch(e){return '';}}
-function ssSet(k,v){try{if(v==null||v===''){sessionStorage.removeItem(k);}else{sessionStorage.setItem(k,v);}}catch(e){}}
 function getToken(){var t=ssGet(TK)||lsGet(TK);return t.replace(/\s+/g,'');}
 function setToken(t,sessionOnly){
   try{
@@ -508,11 +509,11 @@ function setToken(t,sessionOnly){
   }catch(e){}
 }
 function ghUser(){return ssGet(TU)||lsGet(TU);}
-function setGhUser(u){try{if(u){localStorage.setItem(TU,u);}else{localStorage.removeItem(TU);sessionStorage.removeItem(TU);}}catch(e){}}
+function ghMail(){return ssGet(TM)||lsGet(TM)||((ghUser()||'user')+'@users.noreply.github.com');}
 function hasToken(){return !!getToken();}
 var AUTH_BAD=false,REMOTE_LOCKED=false;
 
-/* ===== تشفير (إلزامي للمستودع العام) ===== */
+/* ===== تشفير ===== */
 var CRY={key:null,on:false};
 function hasCrypto(){return !!(window.crypto&&window.crypto.subtle&&window.TextEncoder);}
 function initKey(){
@@ -528,7 +529,7 @@ function encBuf(buf){
   return crypto.subtle.encrypt({name:'AES-GCM',iv:iv},CRY.key,buf).then(function(c){return {i:bufToB64(iv),c:bufToB64(c)};});
 }
 function decBuf(i,c){return crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(b64ToBuf(i))},CRY.key,b64ToBuf(c));}
-function encText(t){return encBuf(new TextEncoder().encode(t)).then(function(o){return JSON.stringify({v:16,enc:1,i:o.i,c:o.c});});}
+function encText(t){return encBuf(new TextEncoder().encode(t)).then(function(o){return JSON.stringify({v:17,enc:1,i:o.i,c:o.c});});}
 function genPass(){
   var chars='abcdefghijkmnpqrstuvwxyz23456789',s='';
   for(var i=0;i<24;i++){s+=chars.charAt(Math.floor(Math.random()*chars.length));if(i===7||i===15){s+='-';}}
@@ -551,7 +552,7 @@ function saveQueue(){lsSet(QK,JSON.stringify(QUEUE));}
 function loadQueue(){try{QUEUE=JSON.parse(lsGet(QK)||'{}')||{};}catch(e){QUEUE={};}}
 function pendingCount(){return keys(QUEUE).length+((S.data&&S.data.rev>baseRev())?1:0);}
 function dirty(){return pendingCount()>0;}
-function blankData(){return {v:16,rev:0,items:[],tombs:{},views:[],cfg:{repo:'AHMEDBRZAN/TART',branch:'main',cx:'مجمع الجوهرة السكني'}};}
+function blankData(){return {v:17,rev:0,items:[],tombs:{},views:[],cfg:{repo:'AHMEDBRZAN/TART',branch:'main',cx:'مجمع الجوهرة السكني'}};}
 function loadLocal(){try{var j=JSON.parse(lsGet(LK)||'null');if(j&&j.items){if(!j.tombs){j.tombs={};}if(!j.views){j.views=[];}return j;}}catch(e){}return null;}
 function saveLocal(){lsSet(LK,JSON.stringify(S.data));}
 function byId(id){var a=S.data.items;for(var i=0;i<a.length;i++){if(a[i].id===id){return a[i];}}return null;}
@@ -599,9 +600,14 @@ function apiBase(){return 'https://api.github.com/repos/'+repo();}
 function ghErr(r){
   if(r.status===401){AUTH_BAD=true;return 'رمز GitHub مرفوض (Bad credentials)';}
   var m=(r.json&&r.json.message)||('HTTP '+r.status);
-  if(r.json&&r.json.errors&&r.json.errors.length){var e=r.json.errors[0];m+=' — '+(e.message||e.code||'');}
-  if(r.status===403){m+=' (صلاحية ناقصة أو حد طلبات)';}
+  if(r.json&&r.json.errors&&r.json.errors.length){
+    var parts=[];
+    for(var i=0;i<r.json.errors.length;i++){var e=r.json.errors[i];parts.push(e.message||e.code||e.resource||'');}
+    m+=' ['+parts.join(' | ')+']';
+  }
+  if(r.status===403){m+=' (صلاحية ناقصة أو حد معدل/طلبات)';}
   if(r.status===404){m+=' (غير موجود أو لا وصول)';}
+  if(r.status===409||r.status===422){m+=' (تعارض/بيانات مرفوضة)';}
   return m;
 }
 function blobText(sha){
@@ -655,7 +661,6 @@ function makeBlob(b64){
     return r.json.sha;
   });
 }
-/* بناء الإدخالات بمواضع ثابتة (إصلاح خلل الترتيب السابق) */
 function buildEntries(head,list,prog){
   var map={},order=[],i;
   for(i=0;i<list.length;i++){var c=list[i];if(!(c.path in map)){order.push(c.path);}map[c.path]=c;}
@@ -671,9 +676,11 @@ function buildEntries(head,list,prog){
     var idx=slots.length;
     slots.push(Promise.resolve(null));
     chain=chain.then(function(){
-      return makeBlob(c.b64).then(function(sha){
-        slots[idx]=Promise.resolve({path:p,mode:'100644',type:'blob',sha:sha});
-        done++;if(prog){prog(done,total);}
+      return delay(120).then(function(){
+        return makeBlob(c.b64).then(function(sha){
+          slots[idx]=Promise.resolve({path:p,mode:'100644',type:'blob',sha:sha});
+          done++;if(prog){prog(done,total);}
+        });
       });
     });
   });
@@ -683,26 +690,30 @@ function buildEntries(head,list,prog){
 }
 function commitTree(head,entries,msg){
   if(!entries.length){return Promise.resolve(true);}
+  var who={name:ghUser()||'Jawhara Sync',email:ghMail(),date:new Date().toISOString()};
   var body=head.tree?{base_tree:head.tree,tree:entries}:{tree:entries};
-  return http('POST',apiBase()+'/git/trees',ghH(),JSON.stringify(body)).then(function(t){
-    if(t.status<200||t.status>=300){throw new Error('tree — '+ghErr(t));}
-    return http('POST',apiBase()+'/git/commits',ghH(),JSON.stringify({message:msg,tree:t.json.sha,parents:head.parent?[head.parent]:[]})).then(function(c){
-      if(c.status<200||c.status>=300){throw new Error('commit — '+ghErr(c));}
+  body.message=msg;body.author=who;body.committer=who;
+  body.parents=head.parent?[head.parent]:[];
+  return http('POST',apiBase()+'/git/trees',ghH(),JSON.stringify(head.tree?{base_tree:head.tree,tree:entries,message:msg,author:who,committer:who,parents:body.parents}:{tree:entries,message:msg,author:who,committer:who,parents:body.parents})).then(function(t){
+    if(t.status<200||t.status>=300){throw new Error('tree '+t.status+' — '+ghErr(t));}
+    return http('POST',apiBase()+'/git/commits',ghH(),JSON.stringify({message:msg,tree:t.json.sha,parents:head.parent?[head.parent]:[],author:who,committer:who})).then(function(c){
+      if(c.status<200||c.status>=300){throw new Error('commit '+c.status+' — '+ghErr(c));}
       var sha=c.json.sha;
       var call=head.parent
         ? http('PATCH',apiBase()+'/git/refs/heads/'+branch(),ghH(),JSON.stringify({sha:sha,force:false}))
         : http('POST',apiBase()+'/git/refs',ghH(),JSON.stringify({ref:'refs/heads/'+branch(),sha:sha}));
       return call.then(function(rr){
-        if(rr.status===409||rr.status===422){var e=new Error('تعارض في الفرع');e.conflict=true;throw e;}
-        if(rr.status<200||rr.status>=300){throw new Error('ref — '+ghErr(rr));}
+        if(rr.status===409||rr.status===422){var e=new Error('ref '+rr.status+' — '+ghErr(rr));e.conflict=true;throw e;}
+        if(rr.status<200||rr.status>=300){throw new Error('ref '+rr.status+' — '+ghErr(rr));}
         return sha;
       });
     });
   });
 }
 function initEmptyRepo(txt){
-  return http('PUT',apiBase()+'/contents/'+RK,ghH(),JSON.stringify({message:'تهيئة المستودع',content:b64enc(txt),branch:branch()})).then(function(r){
-    if(r.status<200||r.status>=300){throw new Error('init — '+ghErr(r));}
+  var who={name:ghUser()||'Jawhara Sync',email:ghMail()};
+  return http('PUT',apiBase()+'/contents/'+RK,ghH(),JSON.stringify({message:'تهيئة المستودع',content:b64enc(txt),branch:branch(),committer:who})).then(function(r){
+    if(r.status<200||r.status>=300){throw new Error('init '+r.status+' — '+ghErr(r));}
     return true;
   });
 }
@@ -753,22 +764,22 @@ function paintSync(){
   else{txt='محفوظ في المستودع';}
   p.className='syncpill '+((n&&SYNC.st==='ok')?'dirty':SYNC.st);
   p.innerHTML='<i></i>'+esc(txt);
-  p.title=SYNC.last?('آخر مزامنة '+SYNC.last):'';
+  p.title=SYNC.msg||'';
   $('rolep').textContent='الجوهرة — مدير النظام · '+(ghUser()?'@'+ghUser()+' · ':'')+(CRY.on?'🔒 ':'')+(SYNC.last?'آخر مزامنة '+SYNC.last:'يقرأ آخر نسخة');
 }
 function setSync(st,msg){
   SYNC.st=st;SYNC.msg=msg||'';
   if(st==='ok'){SYNC.last=stamp();lsSet(LSK,SYNC.last);}
-  paintSync();connBar();
+  paintSync();connBar();banner();
 }
-function scheduleSync(delay){
+function scheduleSync(delayMs){
   if(!hasToken()){setSync('off');return;}
   if(AUTH_BAD){setSync('err','رمز مرفوض');return;}
   if(REMOTE_LOCKED){setSync('err','المستودع مشفّر — أدخل المفتاح');return;}
   if(!CRY.on){setSync('err','فعّل التشفير أولاً — المستودع عام');return;}
   setSync('dirty');
   clearTimeout(SYNC.timer);
-  SYNC.timer=setTimeout(function(){syncNow(false);},delay==null?2200:delay);
+  SYNC.timer=setTimeout(function(){syncNow(false);},delayMs==null?2200:delayMs);
 }
 function collectChanges(){
   var ch=[],k,missing=0;
@@ -783,7 +794,7 @@ function sealPayload(rev){
   var d=clone(S.data);
   d.items=d.items.filter(function(b){return !b.demo;});
   delete d.cfg.token;
-  d.v=16;d.rev=rev;
+  d.v=17;d.rev=rev;
   var txt=JSON.stringify(d);
   if(CRY.on){return encText(txt);}
   return Promise.resolve(txt);
@@ -810,9 +821,8 @@ function syncNow(manual){
           var prog=function(d,t){setSync('busy','جاري الرفع… '+d+'/'+t);};
           if(!head.parent){
             return initEmptyRepo(txt).then(function(){return headInfo();}).then(function(h2){
-              var fileList=col.ch.slice();
-              if(!fileList.length){return true;}
-              return buildEntries(h2,fileList,prog).then(function(en){return commitTree(h2,en,msg);});
+              if(!col.ch.length){return true;}
+              return buildEntries(h2,col.ch,prog).then(function(en){return commitTree(h2,en,msg);});
             });
           }
           var list=col.ch.concat([{path:RK,b64:b64enc(txt)}]);
@@ -820,7 +830,7 @@ function syncNow(manual){
         });
       });
     }).catch(function(e){
-      if(e&&e.conflict&&attempt<3){return cycle();}
+      if(e&&e.conflict&&attempt<5){return delay(800*attempt).then(cycle);}
       throw e;
     });
   }
@@ -897,12 +907,38 @@ function repairSync(){
     setSync('err',m);logSync('فشل الإصلاح: '+m,false);toast('فشل الإصلاح: '+m);
   });
 }
+function diagSync(){
+  var out=[];
+  function line(ok,txt){out.push((ok?'✔ ':'❌ ')+txt);return ok;}
+  setSync('busy','تشخيص…');
+  var H={'Authorization':'Bearer '+getToken(),'Accept':'application/vnd.github+json'};
+  return http('GET','https://api.github.com/user',H,null).then(function(r){
+    line(r.status===200,'user: '+(r.status===200?('@'+(r.json.login||'')):ghErr(r)));
+    return http('GET','https://api.github.com/repos/'+repo(),H,null);
+  }).then(function(r){
+    line(r.status===200,'repo: '+(r.status===200?(repo()+' · push='+(r.json.permissions&&r.json.permissions.push)):ghErr(r)));
+    return http('GET',apiBase()+'/git/ref/heads/'+branch(),H,null);
+  }).then(function(r){
+    line(r.status===200||r.status===404,'ref heads/'+branch()+': '+(r.status===200?'موجود':(r.status===404?'فارغ (سيُنشأ)':ghErr(r))));
+    return http('GET',apiBase()+'/contents/'+RK+'?ref='+branch(),H,null);
+  }).then(function(r){
+    line(r.status===200||r.status===404,'file '+RK+': '+(r.status===200?'موجود':(r.status===404?'غير موجود بعد':ghErr(r))));
+    line(hasCrypto()&&CRY.on,'التشفير: '+(CRY.on?'مفعّل':'غير مفعّل'));
+    line(true,'طابور معلق: '+keys(QUEUE).length);
+    setSync(dirty()?'dirty':'ok');
+    return out;
+  }).catch(function(e){
+    out.push('❌ شبكة: '+String(e.message||e));
+    setSync('err',String(e.message||e));
+    return out;
+  });
+}
 
-/* ===== حذف آمن (تأخير purge لحماية التراجع) ===== */
-function schedulePurge(paths,delay){
+/* ===== حذف آمن ===== */
+function schedulePurge(paths,delayMs){
   paths.forEach(function(p){
     if(PURGE[p]){clearTimeout(PURGE[p]);}
-    PURGE[p]=setTimeout(function(){delete PURGE[p];queueDel(p);scheduleSync(600);},delay||9000);
+    PURGE[p]=setTimeout(function(){delete PURGE[p];queueDel(p);scheduleSync(600);},delayMs||9000);
   });
 }
 function cancelPurge(paths){paths.forEach(function(p){if(PURGE[p]){clearTimeout(PURGE[p]);delete PURGE[p];}});}
@@ -927,13 +963,21 @@ function connBar(){
   if(AUTH_BAD){h.push('<div class="conn bad"><span><b>رمز GitHub مرفوض.</b> أدخل رمزاً صحيحاً وسيُحفظ حسب اختيارك.</span><button class="btn p sm" id="cfix" type="button">إصلاح الاتصال</button></div>');}
   else if(REMOTE_LOCKED){h.push('<div class="conn bad"><span><b>المستودع مشفّر بمفتاح غير موجود هنا.</b> أدخل المفتاح لفك البيانات والمزامنة.</span><button class="btn p sm" id="clock" type="button">إدخال المفتاح</button></div>');}
   else if(!hasToken()){h.push('<div class="conn none"><span><b>غير متصل بالمستودع.</b> أضف رمز GitHub ليُحفظ وتُرفع التغييرات تلقائياً.</span><button class="btn y sm" id="cfix" type="button">ربط GitHub</button></div>');}
-  else if(!CRY.on){h.push('<div class="conn none"><span><b>التشفير غير مفعّل — والمستودع عام.</b> ولّد مفتاحاً الآن لحماية الهويات والرواتب وملفات PDF قبل أي رفع.</span><button class="btn y sm" id="cfix" type="button">تفعيل التشفير</button></div>');}
+  else if(!CRY.on){h.push('<div class="conn none"><span><b>التشفير غير مفعّل — والمستودع عام.</b> ولّد مفتاحاً الآن لحماية البيانات قبل أي رفع.</span><button class="btn y sm" id="cfix" type="button">تفعيل التشفير</button></div>');}
+  else if(SYNC.st==='err'){h.push('<div class="conn bad"><span><b>تعذر الرفع.</b> '+esc(SYNC.msg)+'<span class="errmsg">'+esc(SYNC.msg)+'</span></span><span class="rf"><button class="btn sm" id="ccopy" type="button">نسخ الخطأ</button><button class="btn sm" id="cdiag" type="button">تشخيص</button><button class="btn p sm" id="cnow" type="button">إعادة المحاولة</button></span></div>');}
   else if(n){h.push('<div class="conn wait"><span><b>بانتظار الرفع: '+n+' تغيير.</b> يُرفع تلقائياً بعد لحظات.</span><button class="btn p sm" id="cnow" type="button">رفع الآن</button></div>');}
   else{h.push('<div class="conn good"><span><b>متصل بـ <span class="who" dir="ltr">'+esc(repo())+'</span></b> '+(ghUser()?'— <span class="who" dir="ltr">@'+esc(ghUser())+'</span>':'')+' · 🔒 مشفّر · كل التغييرات محفوظة.</span><button class="btn sm" id="cfix" type="button">إدارة الاتصال</button></div>');}
   c.innerHTML=h.join('');
   var x=$('cfix');if(x){x.onclick=connSheet;}
   var y=$('cnow');if(y){y.onclick=function(){syncNow(true);};}
   var z=$('clock');if(z){z.onclick=keyPromptSheet;}
+  var cp=$('ccopy');if(cp){cp.onclick=function(){copyText(SYNC.msg).then(function(ok){toast(ok?'تم نسخ نص الخطأ':'تعذر النسخ');});};}
+  var dg=$('cdiag');if(dg){dg.onclick=function(){toast('جاري التشخيص…');diagSync().then(function(lines){openSheet('<h3>نتيجة التشخيص</h3><div class="slog">'+lines.map(function(l){var ok=l.indexOf('✔')===0;return '<div class="li"><span class="'+(ok?'ok':'no')+'">'+esc(l)+'</span></div>';}).join('')+'</div><div class="acts2 rf"><button class="btn" id="fc" type="button">إغلاق</button></div>');$('fc').onclick=closeSheet;});};}
+}
+function banner(){
+  var b=$('banner');
+  b.innerHTML='';
+  connBar();
 }
 function render(){
   if(!entered){return;}
@@ -1303,8 +1347,8 @@ function pickFile(b,n){
         var old=fileMeta(b,n),op=old?pathsOf(old):[];
         var meta={name:f.name,size:f.size,addedAt:today(),path:base,parts:parts.length,enc:CRY.on?1:0};
         var ps=pathsOf(meta),chain=Promise.resolve();
-        ps.forEach(function(p){
-          FILES[p]={id:p,b64:parts[ps.indexOf(p)]};queueAdd(p);
+        ps.forEach(function(p,idx){
+          FILES[p]={id:p,b64:parts[idx]};queueAdd(p);
           chain=chain.then(function(){return fPut(FILES[p]).catch(function(){});});
         });
         chain.then(function(){
@@ -1365,7 +1409,7 @@ function confirmSheet(h,p,ok){
   $('cn').onclick=closeSheet;$('cy').onclick=function(){closeSheet();ok();};
 }
 function keyPromptSheet(){
-  openSheet('<h3>المستودع مشفّر 🔒</h3><p>البيانات في المستودع محمية بمفتاح. أدخل المفتاح نفسه المستخدم على الجهاز الذي فعّل التشفير لفكّها والمزامنة.</p>'+fld('k_in','مفتاح التشفير','',{type:'password',ph:'xxxx-xxxx-xxxx'})+'<div class="fe" id="fe"></div><div class="acts2 rf"><button class="btn p" id="ks" type="button">فتح</button><button class="btn" id="fc" type="button">لاحقاً</button></div>');
+  openSheet('<h3>المستودع مشفّر 🔒</h3><p>أدخل المفتاح المستخدم على الجهاز الذي فعّل التشفير لفك البيانات والمزامنة.</p>'+fld('k_in','مفتاح التشفير','',{type:'password',ph:'xxxx-xxxx-xxxx'})+'<div class="fe" id="fe"></div><div class="acts2 rf"><button class="btn p" id="ks" type="button">فتح</button><button class="btn" id="fc" type="button">لاحقاً</button></div>');
   $('fc').onclick=closeSheet;
   $('ks').onclick=function(){
     var v=$('k_in').value.trim();
@@ -1392,7 +1436,7 @@ function connSheet(){
   h.push('<label class="sw" style="margin-top:10px"><input type="checkbox" id="csess"> حفظ الرمز في هذه الجلسة فقط (أكثر أماناً على الأجهزة المشتركة)</label>');
   h.push('<div class="acts2 rf"><button class="btn sm" id="cshow" type="button">إظهار</button><button class="btn sm d" id="cclear" type="button">مسح الرمز</button></div>');
   h.push('<div class="g2">'+fld('c_repo','المستودع',repo(),{dir:'ltr',cls:'mono'})+fld('c_branch','الفرع',branch(),{dir:'ltr',cls:'mono'})+'</div>');
-  h.push('<div class="fe" id="fe"></div><div class="acts2 rf"><button class="btn g" id="ctest" type="button">اختبار وحفظ</button><button class="btn" id="fc" type="button">إغلاق</button></div></div>');
+  h.push('<div class="fe" id="fe"></div><div class="acts2 rf"><button class="btn g" id="ctest" type="button">اختبار وحفظ</button><button class="btn" id="cdiag2" type="button">تشخيص كامل</button><button class="btn" id="fc" type="button">إغلاق</button></div></div>');
   h.push('<div class="sec g">التشفير (إلزامي — المستودع عام)</div>');
   h.push('<p>المفتاح يشفّر البيانات وملفات PDF قبل رفعها. <b>احتفظ به</b>: أي جهاز جديد يحتاجه لقراءة المستودع.</p>');
   h.push('<div class="connstat">'+(CRY.on?'<span class="dot on"></span> مفعّل':'<span class="dot off"></span> غير مفعّل')+'</div>');
@@ -1403,6 +1447,10 @@ function connSheet(){
   $('fc').onclick=closeSheet;
   $('cshow').onclick=function(){var i=$('c_tok');i.type=i.type==='password'?'text':'password';};
   $('cclear').onclick=function(){setToken('');AUTH_BAD=false;$('c_tok').value='';setSync('off');toast('تم المسح');};
+  $('cdiag2').onclick=function(){
+    var fe=$('fe');fe.className='fe';fe.textContent='جاري التشخيص…';
+    diagSync().then(function(lines){fe.className='fe ok';fe.textContent='';openSheet('<h3>نتيجة التشخيص</h3><div class="slog">'+lines.map(function(l){var ok=l.indexOf('✔')===0;return '<div class="li"><span class="'+(ok?'ok':'no')+'">'+esc(l)+'</span></div>';}).join('')+'</div><div class="acts2 rf"><button class="btn" id="fc2" type="button">إغلاق</button></div>');$('fc2').onclick=closeSheet;});
+  };
   $('ctest').onclick=function(){
     var raw=$('c_tok').value.replace(/\s+/g,''),rp=$('c_repo').value.trim(),br=$('c_branch').value.trim()||'main',fe=$('fe');
     fe.className='fe';
@@ -1414,12 +1462,15 @@ function connSheet(){
     http('GET','https://api.github.com/user',H,null).then(function(r){
       if(r.status!==200){fe.textContent='❌ رمز مرفوض';$('ctest').disabled=false;return null;}
       var login=r.json.login||'';
+      var mail=r.json.email||(login+'@users.noreply.github.com');
       return http('GET','https://api.github.com/repos/'+rp,H,null).then(function(r2){
         if(r2.status!==200){fe.textContent='❌ لا وصول للمستودع';$('ctest').disabled=false;return;}
         if(!(r2.json.permissions&&r2.json.permissions.push)){fe.textContent='❌ الرمز يقرأ فقط';$('ctest').disabled=false;return;}
-        setToken(tok,$('csess').checked);setGhUser(login);AUTH_BAD=false;
+        setToken(tok,$('csess').checked);
+        lsSet(TU,login);lsSet(TM,mail);
+        AUTH_BAD=false;
         S.data.cfg.repo=rp;S.data.cfg.branch=br;bump();
-        fe.className='fe ok';fe.textContent='✔ متصل — @'+login;
+        fe.className='fe ok';fe.textContent='✔ متصل — @'+login+' · بريد الـ commit: '+mail;
         $('ctest').disabled=false;setSync(CRY.on?'ok':'dirty');toast('تم الحفظ ✔');
         setTimeout(function(){closeSheet();if(CRY.on){syncNow(false);}else{connSheet();}},800);
       });
@@ -1662,7 +1713,7 @@ function exportExcel(scope,mode){
 function exportSheet(){
   var h=[];
   h.push('<h3>تصدير ونشر</h3><p>المزامنة تقرأ نسخة المستودع وتدمجها قبل الكتابة — لا كتابة عمياء.</p>');
-  h.push('<div class="acts2 rf"><button class="btn p" id="up" type="button">مزامنة الآن ('+pendingCount()+')</button><button class="btn" id="pull" type="button">جلب</button><button class="btn y" id="repair" type="button">إصلاح</button></div>');
+  h.push('<div class="acts2 rf"><button class="btn p" id="up" type="button">مزامنة الآن ('+pendingCount()+')</button><button class="btn" id="pull" type="button">جلب</button><button class="btn y" id="repair" type="button">إصلاح</button><button class="btn" id="diag" type="button">تشخيص</button></div>');
   h.push('<div class="sec g">تصدير Excel</div>');
   h.push(opts('xscope','النطاق',['كل المستفيدين','المعروض حالياً','المحدد فقط'],'كل المستفيدين'));
   h.push('<div class="acts2 rf"><button class="btn g" id="xls" type="button">⬇ Excel</button><button class="btn" id="csv" type="button">CSV</button><button class="btn" id="xlse" type="button">موسّع</button></div>');
@@ -1675,13 +1726,17 @@ function exportSheet(){
   $('up').onclick=function(){closeSheet();syncNow(true);};
   $('pull').onclick=function(){closeSheet();pullOnly(true);};
   $('repair').onclick=function(){closeSheet();repairSync();};
+  $('diag').onclick=function(){
+    var fe=$('fe');fe.className='fe';fe.textContent='جاري التشخيص…';
+    diagSync().then(function(lines){fe.className='fe ok';fe.textContent=lines.join('  |  ');});
+  };
   $('xls').onclick=function(){var s=dv('xscope');closeSheet();exportExcel(s,'src');};
   $('csv').onclick=function(){var s=dv('xscope');closeSheet();exportExcel(s,'csv');};
   $('xlse').onclick=function(){var s=dv('xscope');closeSheet();exportExcel(s,'ext');};
   $('bk').onclick=function(){
     sealPayload(S.data.rev).then(function(txt){
       var fl=[];for(var k in FILES){fl.push(FILES[k]);}
-      saveBlob(new Blob([JSON.stringify({app:'jw-ben-full',v:16,payload:txt,files:fl})],{type:'application/json'}),'نسخة-كاملة-'+today().replace(/-/g,'')+'.json');
+      saveBlob(new Blob([JSON.stringify({app:'jw-ben-full',v:17,payload:txt,files:fl})],{type:'application/json'}),'نسخة-كاملة-'+today().replace(/-/g,'')+'.json');
       toast('تم التنزيل');
     });
   };
@@ -1769,7 +1824,7 @@ function printBen(b){
   window.print();
 }
 
-/* ===== أمثلة محلية فقط (لا تُرفع أبداً) ===== */
+/* ===== أمثلة محلية ===== */
 function seedData(){
   var t=today();
   function mk(o,i){return assign({id:newId(),u:now(),created:t,items:{},inc:{},demo:true,order:i,note:'بيانات مثال محلية — لا تُرفع للمستودع.',complex:'مجمع الجوهرة السكني',prev:'no'},o);}
@@ -1834,6 +1889,10 @@ S.data.items.forEach(function(b,i){if(typeof b.order!=='number'){b.order=i;}if(!
 saveLocal();
 loadQueue();
 initKey().then(function(){return loadFiles();}).then(function(){
+  var bad=[];
+  for(var k in QUEUE){if(!QUEUE[k].d&&(!FILES[k]||!FILES[k].b64)){bad.push(k);}}
+  bad.forEach(function(k){delete QUEUE[k];});
+  if(bad.length){saveQueue();}
   if(!hasToken()){if(remembered()){enter();}else{$('gu').focus();}return;}
   return readRemote().then(function(rem){
     if(rem){
