@@ -258,7 +258,7 @@ input:focus,select:focus,textarea:focus,button:focus{outline:3px solid var(--sky
 .slog .t{font:700 12px Cairo,sans-serif;color:var(--mut);direction:ltr;min-width:62px;margin-left:10px}
 .slog .ok{color:var(--emerald);font-weight:700}
 .slog .no{color:var(--crimson);font-weight:700}
-.map{max-height:170px;overflow:auto;border:1px solid var(--edge);border-radius:14px;margin-top:10px}
+.map{max-height:190px;overflow:auto;border:1px solid var(--edge);border-radius:14px;margin-top:10px}
 .map table{width:100%;border-collapse:collapse;font-size:12.5px}
 .map td,.map th{border-bottom:1px solid var(--lav);padding:5px 9px;text-align:start}
 .map th{background:var(--lav);color:var(--lapis);position:-webkit-sticky;position:sticky;top:0}
@@ -508,9 +508,11 @@ var PIPE = ITEMS.map(function(x,i){ return [i+1, x[0] + (x[1] ? ' — ' + x[1] :
 var MAR = ['أعزب','متزوج','أرمل/مطلق'];
 var JOB = ['موظف ملاك دائم','متقاعد','كاسب / أعمال حرة'];
 var PRV = ['نعم','كلا (غير مستفيد سابقاً)'];
+/* ترتيب أعمدة ملف «معلومات مبادرة» — يُستخدم للاستيراد والتصدير معاً */
 var IMP_HEAD = ['ت','الاسم الرباعي واللقب','رقم الوحدة','ملاحظات','اسم الأم الثلاثي','تاريخ ومحل الولادة','الحالة الاجتماعية','رقم البطاقة الوطنية','رقم بطاقة السكن','رقم الهاتف','التاريخ','الدفعة المقدمة','المبلغ المتبقي','الصفة الوظيفية','دائرة الانتساب','المصرف الموطن','الراتب الاسمي','الراتب الكلي','قرض سابق؟','اسم الكفيل','دائرة الكفيل','راتب الكفيل','هاتف الكفيل'];
+var SRC_W = [6,34,12,26,26,32,14,18,16,16,14,18,18,20,28,24,14,14,12,30,28,14,16];
+var MONEY_COLS = [11,12,16,17,21];
 var XTRA_HEAD = ['الحالة','الفقرات المؤشرة','نسبة الاكتمال %','الفقرة الناقصة','عدد ملفات PDF'];
-var XW = [6,34,12,26,26,30,14,18,16,16,14,16,16,20,26,22,14,14,12,30,26,14,16,16,16,14,26,14];
 
 function isOk(b,n){ return !!(b.items && b.items[n] && b.items[n].ok); }
 function doneN(b){ var c = 0; for(var i = 1; i <= 10; i++){ if(isOk(b,i)){ c++; } } return c; }
@@ -638,7 +640,7 @@ function dirty(){ return pendingCount() > 0; }
 function seal(){
   var c = assign({}, cfg());
   delete c.token;
-  return {v:11, plain:true, rev:S.data.rev, updatedAt:S.data.updatedAt, items:S.data.items, views:S.data.views || [], cfg:c};
+  return {v:12, plain:true, rev:S.data.rev, updatedAt:S.data.updatedAt, items:S.data.items, views:S.data.views || [], cfg:c};
 }
 function adopt(f){
   var c = cfg() || {};
@@ -1948,7 +1950,7 @@ function mapRow(r, ord){
 function importSheet(){
   var pending = null;
   var h = [];
-  h.push('<h3>استيراد المستفيدين من Excel</h3><p>اختر ملف <b dir="ltr">.xlsx / .xls / .csv</b> بنفس ترتيب الأعمدة أدناه. يُنظَّف التاريخ والمبالغ والهواتف تلقائياً ثم يُرفع الناتج للمستودع.</p>');
+  h.push('<h3>استيراد المستفيدين من Excel</h3><p>اختر ملف <b dir="ltr">.xlsx / .xls / .csv</b> بنفس ترتيب أعمدة «معلومات مبادرة». يُنظَّف التاريخ والمبالغ والهواتف تلقائياً ثم يُرفع الناتج للمستودع.</p>');
   h.push('<div class="map"><table><tr><th>#</th><th>العمود</th></tr>');
   IMP_HEAD.forEach(function(x,i){ h.push('<tr><td>' + (i+1) + '</td><td>' + esc(x) + '</td></tr>'); });
   h.push('</table></div>');
@@ -1960,7 +1962,7 @@ function importSheet(){
   $('fc').onclick = closeSheet;
   $('itpl').onclick = function(){
     var csv = '\uFEFF' + IMP_HEAD.join(',') + '\n1,اسم المستفيد الرباعي,18,,اسم الأم الثلاثي,1980/1/1 - الناصرية,متزوج,198000000000,12345,07800000000,2026-11-18,53000000,100000000,موظف ملاك دائم,وزارة التربية,مصرف الرشيد,500000,900000,كلا,اسم الكفيل,دائرة الكفيل,800000,07811111111\n';
-    saveBlob(new Blob([csv], {type:'text/csv'}), 'قالب-استيراد-المستفيدين.csv');
+    saveBlob(new Blob([csv], {type:'text/csv;charset=utf-8'}), 'قالب-استيراد-المستفيدين.csv');
     toast('تم تنزيل القالب');
   };
   $('ifile').onchange = function(){
@@ -2032,7 +2034,7 @@ function importSheet(){
 }
 $('imp').onclick = importSheet;
 
-/* ---------- تصدير Excel ---------- */
+/* ---------- تصدير Excel بنفس ترتيب الملف ---------- */
 function pickExport(scope){
   if(scope === 'المحدد فقط'){
     var ids = selIds();
@@ -2041,16 +2043,46 @@ function pickExport(scope){
   if(scope === 'المعروض حالياً (بحث/فلتر)'){ return currentList(); }
   return S.data.items.slice();
 }
-function benRow(b,i){
-  var birth = (b.birthDate ? fd(b.birthDate) : '') + (b.birthDate && b.birthPlace ? ' - ' : '') + (b.birthPlace || '');
+function srcBirth(b){
+  var d = '';
+  if(b.birthDate){
+    var p = String(b.birthDate).split('-');
+    d = (p.length === 3) ? ((+p[0]) + '/' + (+p[1]) + '/' + (+p[2])) : fd(b.birthDate);
+  }
+  if(d && b.birthPlace){ return d + ' - ' + b.birthPlace; }
+  return d || (b.birthPlace || '');
+}
+function srcMarital(m){ return m === 'أرمل/مطلق' ? 'أرمل' : (m || ''); }
+function srcMoney(v){ var n = +v || 0; return n ? n : ''; }
+function benRowSrc(b,i){
   return [
-    i+1, b.name || '', b.unit || '', b.note || '', b.mother || '', birth,
-    b.marital || '', String(b.nid || ''), String(b.hcard || ''), String(b.phone || ''),
-    fd(b.created), +b.down || 0, +b.amount || 0, b.job || '', b.dept || '', b.bank || '',
-    +b.salN || 0, +b.salT || 0, b.prev === 'yes' ? 'نعم' : 'كلا',
-    b.gname || '', b.gdept || '', (typeof b.gsal === 'number' ? b.gsal : (b.gsal || '')), String(b.gphone || ''),
-    ST[status(b)], doneN(b) + '/10', progress(b), curLabel(b), filesN(b)
+    i + 1,
+    b.name || '',
+    b.unit || '',
+    b.note || '',
+    b.mother || '',
+    srcBirth(b),
+    srcMarital(b.marital),
+    String(b.nid || ''),
+    String(b.hcard || ''),
+    String(b.phone || ''),
+    b.created || '',
+    srcMoney(b.down),
+    srcMoney(b.amount),
+    b.job || '',
+    b.dept || '',
+    b.bank || '',
+    srcMoney(b.salN),
+    srcMoney(b.salT),
+    b.prev === 'yes' ? 'نعم' : 'كلا',
+    b.gname || '',
+    b.gdept || '',
+    (typeof b.gsal === 'number' ? srcMoney(b.gsal) : (b.gsal || '')),
+    String(b.gphone || '')
   ];
+}
+function benRowExt(b,i){
+  return benRowSrc(b,i).concat([ST[status(b)], doneN(b) + '/10', progress(b), curLabel(b), filesN(b)]);
 }
 function dossierRows(list){
   var r = [['رقم الوحدة','اسم المستفيد','#','الفقرة','نعم','تاريخ التأشير','الملاحظات','ملف PDF','حجم الملف','تاريخ الرفع','مسار الملف في المستودع']];
@@ -2103,17 +2135,25 @@ function csvText(rows){
     }).join(',');
   }).join('\r\n') + '\r\n';
 }
-function exportExcel(scope, asCsv){
+function moneyFormat(ws, rowCount){
+  for(var r = 1; r < rowCount; r++){
+    for(var c = 0; c < MONEY_COLS.length; c++){
+      var addr = XLSX.utils.encode_cell({r:r, c:MONEY_COLS[c]});
+      var cell = ws[addr];
+      if(cell && cell.t === 'n'){ cell.z = '#,##0'; }
+    }
+  }
+}
+function exportExcel(scope, mode){
   var list = pickExport(scope);
   if(!list.length){ toast('لا يوجد مستفيدون في هذا النطاق'); return; }
-  var head = IMP_HEAD.concat(XTRA_HEAD);
-  var rows = [head];
-  list.forEach(function(b,i){ rows.push(benRow(b,i)); });
   var stamp = today().replace(/-/g,'');
-  if(asCsv){
-    if(saveBlob(new Blob([csvText(rows)], {type:'text/csv;charset=utf-8'}), 'المستفيدون-' + stamp + '.csv')){
+  var rows = [IMP_HEAD];
+  list.forEach(function(b,i){ rows.push(benRowSrc(b,i)); });
+  if(mode === 'csv'){
+    if(saveBlob(new Blob([csvText(rows)], {type:'text/csv;charset=utf-8'}), 'معلومات مبادرة-' + stamp + '.csv')){
       logSync('تصدير CSV (' + list.length + ' مستفيد)', true);
-      toast('تم تنزيل CSV ✔ (' + list.length + ' مستفيد)');
+      toast('تم تنزيل CSV ✔ بنفس ترتيب الملف');
     }else{ toast('تعذر التنزيل'); }
     return;
   }
@@ -2121,28 +2161,43 @@ function exportExcel(scope, asCsv){
   ensureXLSX().then(function(){
     var wb = XLSX.utils.book_new();
     wb.Workbook = {Views:[{RTL:true}]};
-    var ws = XLSX.utils.aoa_to_sheet(rows);
-    ws['!cols'] = XW.map(function(w){ return {wch:w}; });
-    ws['!autofilter'] = {ref: XLSX.utils.encode_range({s:{r:0,c:0}, e:{r:rows.length-1, c:head.length-1}})};
-    XLSX.utils.book_append_sheet(wb, ws, 'المستفيدون');
-    var r2 = dossierRows(list);
-    var ws2 = XLSX.utils.aoa_to_sheet(r2);
-    ws2['!cols'] = [{wch:12},{wch:34},{wch:6},{wch:40},{wch:8},{wch:14},{wch:30},{wch:28},{wch:12},{wch:14},{wch:34}];
-    ws2['!autofilter'] = {ref: XLSX.utils.encode_range({s:{r:0,c:0}, e:{r:r2.length-1, c:10}})};
-    XLSX.utils.book_append_sheet(wb, ws2, 'محتويات الاضبارة');
-    var r3 = summaryRows(list);
-    var ws3 = XLSX.utils.aoa_to_sheet(r3);
-    ws3['!cols'] = [{wch:32},{wch:28}];
-    XLSX.utils.book_append_sheet(wb, ws3, 'ملخص');
+    if(mode === 'ext'){
+      var headX = IMP_HEAD.concat(XTRA_HEAD);
+      var rowsX = [headX];
+      list.forEach(function(b,i){ rowsX.push(benRowExt(b,i)); });
+      var wsX = XLSX.utils.aoa_to_sheet(rowsX);
+      wsX['!cols'] = SRC_W.concat([16,16,14,26,14]).map(function(w){ return {wch:w}; });
+      moneyFormat(wsX, rowsX.length);
+      wsX['!autofilter'] = {ref: XLSX.utils.encode_range({s:{r:0,c:0}, e:{r:rowsX.length-1, c:headX.length-1}})};
+      XLSX.utils.book_append_sheet(wb, wsX, 'المستفيدون');
+      var r2 = dossierRows(list);
+      var ws2 = XLSX.utils.aoa_to_sheet(r2);
+      ws2['!cols'] = [{wch:12},{wch:34},{wch:6},{wch:40},{wch:8},{wch:14},{wch:30},{wch:28},{wch:12},{wch:14},{wch:34}];
+      ws2['!autofilter'] = {ref: XLSX.utils.encode_range({s:{r:0,c:0}, e:{r:r2.length-1, c:10}})};
+      XLSX.utils.book_append_sheet(wb, ws2, 'محتويات الاضبارة');
+      var r3 = summaryRows(list);
+      var ws3 = XLSX.utils.aoa_to_sheet(r3);
+      ws3['!cols'] = [{wch:32},{wch:28}];
+      for(var q = 4; q <= 5; q++){
+        var a3 = XLSX.utils.encode_cell({r:q, c:1});
+        if(ws3[a3] && ws3[a3].t === 'n'){ ws3[a3].z = '#,##0'; }
+      }
+      XLSX.utils.book_append_sheet(wb, ws3, 'ملخص');
+    }else{
+      var ws = XLSX.utils.aoa_to_sheet(rows);
+      ws['!cols'] = SRC_W.map(function(w){ return {wch:w}; });
+      moneyFormat(ws, rows.length);
+      XLSX.utils.book_append_sheet(wb, ws, 'ورقة1');
+    }
     var out = XLSX.write(wb, {bookType:'xlsx', type:'array'});
-    var ok = saveBlob(new Blob([out], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}), 'المستفيدون-' + stamp + '.xlsx');
-    if(ok){
+    var fname = (mode === 'ext' ? 'المستفيدون-موسع-' : 'معلومات مبادرة-') + stamp + '.xlsx';
+    if(saveBlob(new Blob([out], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}), fname)){
       logSync('تصدير Excel (' + list.length + ' مستفيد)', true);
-      toast('تم تنزيل Excel ✔ ' + list.length + ' مستفيد · 3 أوراق');
+      toast(mode === 'ext' ? ('تم تنزيل Excel الموسّع ✔ ' + list.length + ' مستفيد') : ('تم تنزيل Excel ✔ بنفس ترتيب الملف · ' + list.length + ' صف'));
     }else{ toast('تعذر التنزيل'); }
   }).catch(function(){
-    saveBlob(new Blob([csvText(rows)], {type:'text/csv;charset=utf-8'}), 'المستفيدون-' + stamp + '.csv');
-    toast('تعذر تحميل مكتبة Excel — نُزّلت نسخة CSV بدلاً منه');
+    saveBlob(new Blob([csvText(rows)], {type:'text/csv;charset=utf-8'}), 'معلومات مبادرة-' + stamp + '.csv');
+    toast('تعذر تحميل مكتبة Excel — نُزّلت نسخة CSV بنفس الترتيب');
   });
 }
 
@@ -2152,10 +2207,14 @@ function exportSheet(){
   var h = [];
   h.push('<h3>تصدير ونشر</h3><p>كل تغيير — إضافة، تعديل، استبدال، حذف — يُرفع تلقائياً: البيانات في <b dir="ltr">' + RK + '</b> والملفات في <b dir="ltr">pdfs/</b>.</p>');
   h.push('<div class="acts2 rf"><button class="btn p" id="up" type="button">رفع الآن (' + pendingCount() + ')</button><button class="btn" id="pull" type="button">جلب آخر نسخة</button><button class="btn y" id="repair" type="button">إصلاح المزامنة</button></div>');
-  h.push('<div class="sec g">تصدير Excel — كل المعلومات</div>');
-  h.push('<p>ملف <b dir="ltr">.xlsx</b> بثلاث أوراق: <b>المستفيدون</b> (كل الحقول بنفس ترتيب الاستيراد + الحالة والنسبة والفقرة الناقصة)، <b>محتويات الاضبارة</b> (كل فقرة بتاريخها وملاحظتها واسم ملفها ومساره)، <b>ملخص</b> (الإجماليات). الأرقام تُكتب كقيم رقمية قابلة للجمع، والأوراق باتجاه RTL مع فلتر.</p>');
+  h.push('<div class="sec g">تصدير Excel — بنفس ترتيب «معلومات مبادرة»</div>');
+  h.push('<p>ورقة واحدة باسم <b>ورقة1</b> و23 عموداً بنفس التسلسل حرفياً، والمبالغ بصيغة <b dir="ltr">100,000,000</b>، والحقول الفارغة تبقى فارغة كما في ملفك — جاهز لإعادة الاستيراد مباشرة.</p>');
+  h.push('<div class="map"><table><tr><th>#</th><th>العمود</th></tr>');
+  IMP_HEAD.forEach(function(x,i){ h.push('<tr><td>' + (i+1) + '</td><td>' + esc(x) + '</td></tr>'); });
+  h.push('</table></div>');
   h.push(opts('xscope','نطاق التصدير', ['كل المستفيدين','المعروض حالياً (بحث/فلتر)','المحدد فقط'], 'كل المستفيدين'));
   h.push('<div class="acts2 rf"><button class="btn g" id="xls" type="button">⬇ تنزيل Excel</button><button class="btn" id="csv" type="button">تنزيل CSV</button></div>');
+  h.push('<div class="acts2 rf"><button class="btn" id="xlse" type="button">Excel موسّع (اضبارة + ملخص)</button></div>');
   h.push('<div class="sec">النسخ والمزامنة</div>');
   h.push('<p><b>إصلاح المزامنة</b> يفحص المستودع ويحذف أي ملف PDF يتيم لم يعد مرتبطاً بمستفيد، ويرفع الناقص.</p>');
   h.push('<div class="slog" id="slog"></div>');
@@ -2169,8 +2228,9 @@ function exportSheet(){
   $('up').onclick = function(){ closeSheet(); pushNow(true); };
   $('pull').onclick = function(){ closeSheet(); reconcile(true); };
   $('repair').onclick = function(){ closeSheet(); repairSync(); };
-  $('xls').onclick = function(){ var sc = dv('xscope'); closeSheet(); exportExcel(sc, false); };
-  $('csv').onclick = function(){ var sc = dv('xscope'); closeSheet(); exportExcel(sc, true); };
+  $('xls').onclick = function(){ var sc = dv('xscope'); closeSheet(); exportExcel(sc, 'src'); };
+  $('csv').onclick = function(){ var sc = dv('xscope'); closeSheet(); exportExcel(sc, 'csv'); };
+  $('xlse').onclick = function(){ var sc = dv('xscope'); closeSheet(); exportExcel(sc, 'ext'); };
   function down(name, text){
     if(saveBlob(new Blob([text], {type:'application/json'}), name)){ toast('تم تنزيل الملف'); }
     else{ toast('تعذر التنزيل'); }
@@ -2179,7 +2239,7 @@ function exportSheet(){
   $('bk').onclick = function(){
     var fl = [];
     for(var k in FILES){ fl.push(FILES[k]); }
-    down('beneficiaries-backup-' + today().replace(/-/g,'') + '.json', JSON.stringify({app:'jw-ben-full', v:11, data:JSON.parse(txt), files:fl}));
+    down('beneficiaries-backup-' + today().replace(/-/g,'') + '.json', JSON.stringify({app:'jw-ben-full', v:12, data:JSON.parse(txt), files:fl}));
   };
   $('im').onclick = function(){
     var inp = document.createElement('input');
