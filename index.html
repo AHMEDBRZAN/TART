@@ -95,6 +95,7 @@ main{margin-top:-64px;position:relative;padding-bottom:112px}
 .conn.wait{background:var(--lav);border-color:var(--edge)}
 .conn.wait b{color:var(--lapis)}
 .conn .who{display:inline-flex;align-items:center;background:var(--card);border:1px solid var(--edge);border-radius:999px;padding:2px 12px;font:700 13px Cairo,sans-serif;direction:ltr}
+.conn .errmsg{display:block;width:100%;font-size:12.5px;color:var(--crimson);background:var(--card);border:1px dashed rgba(179,18,63,.4);border-radius:10px;padding:6px 8px;margin-top:4px;word-break:break-word}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-gap:14px}
 .k{padding:15px 18px;position:relative;overflow:hidden;transition:transform .18s}
 .k:hover{transform:translateY(-2px)}
@@ -397,24 +398,28 @@ body::after{display:none}
 function $(id){return document.getElementById(id);}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function fmt(n){return Math.round(+n||0).toLocaleString('en-US');}
-function fd(s){return String(s||'').replace(/-/g,'/');}
+function fd(s){return esc(String(s||'').replace(/-/g,'/'));}
 function p2(n){n=String(n);return n.length<2?'0'+n:n;}
 function p3(n){n=String(n);while(n.length<3){n='0'+n;}return n;}
 function today(){var d=new Date();return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());}
 function time12(){var d=new Date(),h=d.getHours(),ap=h<12?'ص':'م';h=h%12;if(h===0){h=12;}return p2(h)+':'+p2(d.getMinutes())+' '+ap;}
-function stamp(){return fd(today())+' · '+time12();}
-function now(){return Date.now();}
+function stamp(){return today().replace(/-/g,'/')+' · '+time12();}
 function dig(s){return String(s==null?'':s).replace(/[٠-٩]/g,function(d){return d.charCodeAt(0)-1632;}).replace(/[۰-۹]/g,function(d){return d.charCodeAt(0)-1776;});}
+/* إصلاح ×100: إزالة الفواصل فقط مع الحفاظ على النقطة العشرية */
+function num(s){
+  var d=dig(clean(s)).replace(/[,٬\s]/g,'');
+  var n=parseFloat(d);
+  return isNaN(n)?0:Math.round(n);
+}
 function norm(s){return dig(s).trim().toLowerCase().replace(/[ً-ْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ');}
 function sz(n){return n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';}
 function rm(el){if(el&&el.parentNode){el.parentNode.removeChild(el);}}
 function clean(s){return String(s==null?'':s).replace(/hp\s*:\s*/gi,'').replace(/ERROR:#REF!/gi,'').replace(/\s+/g,' ').trim();}
-function num(s){var d=dig(clean(s)).replace(/[^\d]/g,'');return d?+d:0;}
 function moneyStr(v){
   if(v==null||v===''){return '—';}
   if(typeof v==='number'){return fmt(v)+' د.ع';}
   var t=String(v).trim();
-  if(/^[\d,\.]+$/.test(t)){return fmt(+dig(t).replace(/[^\d]/g,''))+' د.ع';}
+  if(/^[\d,٬\.]+$/.test(t)){return fmt(num(t))+' د.ع';}
   return esc(t)+' د.ع';
 }
 function parseDate(s){
@@ -429,7 +434,7 @@ function fmtPhone(s){var d=dig(clean(s)).replace(/\D/g,'');if(d.length===10&&d.c
 function normMar(s){s=clean(s);if(s.indexOf('متزوج')>=0){return 'متزوج';}if(s.indexOf('رمل')>=0||s.indexOf('مطلق')>=0){return 'أرمل/مطلق';}if(s.indexOf('عزب')>=0){return 'أعزب';}return s||'أعزب';}
 function normJob(s){s=clean(s);if(s.indexOf('متقاعد')>=0){return 'متقاعد';}if(s.indexOf('ملاك')>=0){return 'موظف ملاك دائم';}if(s.indexOf('كاسب')>=0||s.indexOf('عمال')>=0||s.indexOf('حرة')>=0){return 'كاسب / أعمال حرة';}return s||'موظف ملاك دائم';}
 function multi(s){return clean(String(s==null?'':s).replace(/\r?\n/g,' / '));}
-function newId(){return now().toString(36)+Math.random().toString(36).slice(2,7);}
+function newId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
 function b64enc(str){return btoa(unescape(encodeURIComponent(str)));}
 function b64dec(b){return decodeURIComponent(escape(atob(String(b).replace(/\s/g,''))));}
 function bufToB64(buf){var u=new Uint8Array(buf),s='',C=8192;for(var i=0;i<u.length;i+=C){s+=String.fromCharCode.apply(null,u.subarray(i,i+C));}return btoa(s);}
@@ -490,50 +495,68 @@ function filesN(b){var c=0;if(!b.items){return 0;}for(var i=1;i<=10;i++){if(file
 function pathsOf(m){if(!m){return [];}var n=m.parts||1,a=[];for(var i=0;i<n;i++){a.push(n===1?m.path:m.path+'.'+p3(i+1));}return a;}
 function allPaths(b){var a=[];for(var n=1;n<=10;n++){var m=fileMeta(b,n);if(m){a=a.concat(pathsOf(m));}}return a;}
 
-/* ===== مفاتيح التخزين ===== */
-var TK='jw-gh-token',TU='jw-gh-user',KK='jw-enc-key';
-var LK='jw-ben-data',AK='jw-ben-auth',QK='jw-ben-queue',BK='jw-ben-base',LSK='jw-last-sync',LGK='jw-sync-log';
+/* ===== تخزين ===== */
+var TK='jw-gh-token',TU='jw-gh-user';
+var LK='jw-ben-data',AK='jw-ben-auth',QK='jw-ben-queue',BK='jw-ben-base',LSK='jw-last-sync',LGK='jw-sync-log',PGK='jw-purge';
 var RK='beneficiaries.enc.json';
 function lsGet(k){try{return localStorage.getItem(k)||'';}catch(e){return '';}}
 function lsSet(k,v){try{if(v==null||v===''){localStorage.removeItem(k);}else{localStorage.setItem(k,v);}}catch(e){}}
 function ssGet(k){try{return sessionStorage.getItem(k)||'';}catch(e){return '';}}
 function ssSet(k,v){try{if(v==null||v===''){sessionStorage.removeItem(k);}else{sessionStorage.setItem(k,v);}}catch(e){}}
-function getToken(){return (lsGet(TK)||ssGet(TK)).replace(/\s+/g,'');}
-function setToken(t,sessionOnly){
+/* الرمز: sessionStorage افتراضياً (جلسة فقط) */
+function getToken(){return (ssGet(TK)||lsGet(TK)).replace(/\s+/g,'');}
+function setToken(t,permanent){
   try{
     if(t){
-      if(sessionOnly){ssSet(TK,t);localStorage.removeItem(TK);}
-      else{lsSet(TK,t);ssSet(TK,'');}
+      if(permanent){lsSet(TK,t);ssSet(TK,'');}
+      else{ssSet(TK,t);lsSet(TK,'');}
     }else{lsSet(TK,'');ssSet(TK,'');lsSet(TU,'');ssSet(TU,'');}
   }catch(e){}
 }
-function ghUser(){return lsGet(TU)||ssGet(TU);}
-var AUTH_BAD=false;
+function ghUser(){return ssGet(TU)||lsGet(TU);}
+function setGhUser(u){ssSet(TU,u);}
+function hasToken(){return !!getToken();}
+var AUTH_BAD=false,REMOTE_LOCKED=false,LAST_REMOTE_ENC=false;
 
-/* ===== تشفير ===== */
-var CRY={key:null,on:false};
+/* ===== تشفير: المفتاح بالذاكرة فقط لكل جلسة ===== */
+var CRY={key:null,pass:'',on:false};
+var PBKDF_ROUNDS=250000;
 function hasCrypto(){return !!(window.crypto&&window.crypto.subtle&&window.TextEncoder);}
-function initKey(){
-  var pass=lsGet(KK);
-  if(!pass||!hasCrypto()){CRY.key=null;CRY.on=false;return Promise.resolve();}
+function deriveKey(pass){
   var enc=new TextEncoder();
   return crypto.subtle.importKey('raw',enc.encode(pass),'PBKDF2',false,['deriveKey']).then(function(base){
-    return crypto.subtle.deriveKey({name:'PBKDF2',salt:enc.encode('jw-ben-salt-v1'),iterations:150000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
-  }).then(function(k){CRY.key=k;CRY.on=true;}).catch(function(){CRY.key=null;CRY.on=false;});
+    return crypto.subtle.deriveKey({name:'PBKDF2',salt:enc.encode('jw-ben-salt-v2'),iterations:PBKDF_ROUNDS,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+  });
 }
-function encBuf(buf){
+function setKeyPass(pass){
+  return deriveKey(pass).then(function(k){CRY.key=k;CRY.pass=pass;CRY.on=true;});
+}
+function clearKey(){CRY.key=null;CRY.pass='';CRY.on=false;}
+function encBuf(key,buf){
   var iv=crypto.getRandomValues(new Uint8Array(12));
-  return crypto.subtle.encrypt({name:'AES-GCM',iv:iv},CRY.key,buf).then(function(c){return {i:bufToB64(iv),c:bufToB64(c)};});
+  return crypto.subtle.encrypt({name:'AES-GCM',iv:iv},key,buf).then(function(c){
+    var whole=new Uint8Array(12+c.byteLength);
+    whole.set(iv,0);whole.set(new Uint8Array(c),12);
+    return whole;
+  });
 }
-function decBuf(i,c){return crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(b64ToBuf(i))},CRY.key,b64ToBuf(c));}
-function encText(t){return encBuf(new TextEncoder().encode(t)).then(function(o){return JSON.stringify({v:17,enc:1,i:o.i,c:o.c});});}
+function decBuf(key,whole){
+  var iv=whole.slice(0,12),ct=whole.slice(12);
+  return crypto.subtle.decrypt({name:'AES-GCM',iv:iv},key,ct);
+}
+function genPass(){
+  var chars='abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789',s='';
+  for(var i=0;i<32;i++){s+=chars.charAt(Math.floor(Math.random()*chars.length));if(i===7||i===15||i===23){s+='-';}}
+  return s;
+}
 
 /* ===== الحالة ===== */
 var S={data:null};
 var entered=false,filt='all',stageF='',SEL={},activeView='',lastFocus=null;
-var FILES={},QUEUE={},PURGE={},UNDO_CACHE={},DBP=null;
-var SYNC={st:'off',msg:'',last:lsGet(LSK),timer:null,busy:false,again:false,tries:0};
+var FILES={},QUEUE={},PURGE={},DBP=null;
+var SYNC={st:'off',msg:'',last:lsGet(LSK),timer:null,busy:false,again:false,tries:0,offset:0};
 var SLOG=[];try{SLOG=JSON.parse(lsGet(LGK)||'[]')||[];}catch(e){SLOG=[];}
+function nowS(){return Date.now()+SYNC.offset;}
 function logSync(t,ok){SLOG.unshift({t:stamp(),txt:t,ok:!!ok});if(SLOG.length>16){SLOG.pop();}lsSet(LGK,JSON.stringify(SLOG));}
 function cfg(){return S.data.cfg;}
 function repo(){return cfg().repo||'AHMEDBRZAN/TART';}
@@ -544,11 +567,11 @@ function saveQueue(){lsSet(QK,JSON.stringify(QUEUE));}
 function loadQueue(){try{QUEUE=JSON.parse(lsGet(QK)||'{}')||{};}catch(e){QUEUE={};}}
 function pendingCount(){return keys(QUEUE).length+((S.data&&S.data.rev>baseRev())?1:0);}
 function dirty(){return pendingCount()>0;}
-function blankData(){return {v:17,rev:0,items:[],tombs:{},views:[],cfg:{repo:'AHMEDBRZAN/TART',branch:'main',cx:'مجمع الجوهرة السكني'}};}
+function blankData(){return {v:20,rev:0,items:[],tombs:{},views:[],cfg:{repo:'AHMEDBRZAN/TART',branch:'main',cx:'مجمع الجوهرة السكني'}};}
 function loadLocal(){try{var j=JSON.parse(lsGet(LK)||'null');if(j&&j.items){if(!j.tombs){j.tombs={};}if(!j.views){j.views=[];}return j;}}catch(e){}return null;}
 function saveLocal(){lsSet(LK,JSON.stringify(S.data));}
 function byId(id){var a=S.data.items;for(var i=0;i<a.length;i++){if(a[i].id===id){return a[i];}}return null;}
-function touch(b){b.u=now();}
+function touch(b){b.u=nowS();}
 function bump(){S.data.rev=(S.data.rev||0)+1;saveLocal();render();scheduleSync();}
 function queueAdd(p){QUEUE[p]={a:1};saveQueue();}
 function queueDel(p){QUEUE[p]={d:1};saveQueue();}
@@ -576,18 +599,64 @@ function fDel(id){return idb().then(function(db){return new Promise(function(res
 function fWipe(){return idb().then(function(db){return new Promise(function(res,rej){var t=db.transaction('files','readwrite');t.objectStore('files').clear();t.oncomplete=function(){res();};t.onerror=function(){rej(t.error);};});});}
 function loadFiles(){return fAll().then(function(a){FILES={};for(var i=0;i<a.length;i++){FILES[a[i].id]=a[i];}}).catch(function(){FILES={};});}
 
+/* ===== حذف مؤجل محفوظ (يتكمل بعد إعادة الفتح) ===== */
+function savePurge(){lsSet(PGK,JSON.stringify(PURGE));}
+function loadPurge(){
+  try{PURGE=JSON.parse(lsGet(PGK)||'{}')||{};}catch(e){PURGE={};}
+  var t=Date.now();
+  keys(PURGE).forEach(function(p){
+    if(PURGE[p]<=t){delete PURGE[p];queueDel(p);}
+    else{
+      PURGE[p]=setTimeoutWrap(p,PURGE[p]-t);
+    }
+  });
+  savePurge();
+}
+function setTimeoutWrap(p,ms){
+  return setTimeout(function(){delete PURGE[p];savePurge();queueDel(p);scheduleSync(600);},ms);
+}
+function schedulePurge(paths,delayMs){
+  var fire=Date.now()+(delayMs||9000);
+  paths.forEach(function(p){
+    if(PURGE[p]&&PURGE[p].clearTimeout){clearTimeout(PURGE[p]);}
+    PURGE[p]=setTimeoutWrap(p,delayMs||9000);
+    PURGE['@'+p]=fire;
+  });
+  savePurgeRaw();
+}
+function savePurgeRaw(){
+  var o={};
+  keys(PURGE).forEach(function(k){if(k.charAt(0)==='@'){o[k]=PURGE[k];}});
+  lsSet(PGK,JSON.stringify(o));
+}
+function cancelPurge(paths){
+  paths.forEach(function(p){
+    if(PURGE[p]){clearTimeout(PURGE[p]);delete PURGE[p];}
+    delete PURGE['@'+p];
+    if(UNDO_CACHE[p]){FILES[p]=UNDO_CACHE[p];queueAdd(p);delete UNDO_CACHE[p];}
+  });
+  savePurgeRaw();
+}
+var UNDO_CACHE={};
+
 /* ===== الشبكة ===== */
 function http(method,url,headers,body){
   return new Promise(function(res,rej){
     var x=new XMLHttpRequest();x.open(method,url,true);
     if(headers){for(var k in headers){try{x.setRequestHeader(k,headers[k]);}catch(e){}}}
-    x.onload=function(){var j=null;try{j=JSON.parse(x.responseText);}catch(e){}res({status:x.status,json:j,text:x.responseText});};
+    x.onload=function(){
+      var j=null;try{j=JSON.parse(x.responseText);}catch(e){}
+      var dm=Date.parse(x.getResponseHeader('Date')||'')||0;
+      if(dm){SYNC.offset=dm-Date.now();}
+      res({status:x.status,json:j,text:x.responseText});
+    };
     x.onerror=function(){rej(new Error('تعذر الاتصال بالشبكة'));};
     x.ontimeout=function(){rej(new Error('انتهت مهلة الاتصال'));};
     x.timeout=120000;x.send(body||null);
   });
 }
 function ghH(){return {'Authorization':'Bearer '+getToken(),'Accept':'application/vnd.github+json','Content-Type':'application/json'};}
+function anonH(){return {'Accept':'application/vnd.github+json'};}
 function apiBase(){return 'https://api.github.com/repos/'+repo();}
 function ghErr(r){
   if(r.status===401){AUTH_BAD=true;return 'رمز GitHub مرفوض (Bad credentials)';}
@@ -597,50 +666,48 @@ function ghErr(r){
   if(r.status===404){m+=' (غير موجود أو لا وصول)';}
   return m;
 }
-function blobText(sha){
-  return http('GET',apiBase()+'/git/blobs/'+sha,ghH(),null).then(function(r){
+function blobRaw(sha){
+  return http('GET',apiBase()+'/git/blobs/'+sha,hasToken()?ghH():anonH(),null).then(function(r){
     if(r.status!==200||!r.json||!r.json.content){throw new Error('blob '+r.status);}
     return b64dec(r.json.content);
   });
 }
-function readRemote(){
-  var h=hasToken()?ghH():{'Accept':'application/vnd.github+json'};
-  return http('GET',apiBase()+'/contents/'+RK+'?ref='+branch()+'&t='+now(),h,null).then(function(r){
-    if(r.status===401){AUTH_BAD=true;throw new Error('رمز مرفوض');}
-    if(r.status===404){return null;}
-    if(r.status!==200){throw new Error(ghErr(r));}
-    var j=r.json||{};
-    var txt=j.content?b64dec(j.content):null;
-    if(!txt&&j.sha){return blobText(j.sha);}
-    return txt;
-  }).then(function(txt){
-    if(!txt){return null;}
-    var o=JSON.parse(txt);
-    if(o&&o.enc){
-      if(!CRY.on){throw new Error('المستودع مشفّر — أدخل مفتاح التشفير');}
-      return decBuf(o.i,o.c).then(function(b){return JSON.parse(new TextDecoder().decode(b));});
-    }
-    return o;
-  });
+function parsePayload(txt){
+  var o=JSON.parse(txt);
+  if(o&&o.enc){
+    LAST_REMOTE_ENC=true;
+    if(!CRY.on){var e=new Error('المستودع مشفّر — أدخل مفتاح التشفير');e.locked=true;return Promise.reject(e);}
+    return decBuf(CRY.key,new Uint8Array(b64ToBuf(o.c))).then(function(b){return JSON.parse(new TextDecoder().decode(b));}).catch(function(){
+      var e2=new Error('المفتاح المحفوظ في هذه الجلسة لا يطابق مفتاح التشفير في المستودع');
+      e2.locked=true;e2.wrongKey=true;throw e2;
+    });
+  }
+  LAST_REMOTE_ENC=false;
+  return Promise.resolve(o);
 }
+/* رأس الشجرة أولاً، ثم قراءة البيانات من نفس الـcommit (لا سباق) */
 function headInfo(){
-  return http('GET',apiBase()+'/git/ref/heads/'+branch(),ghH(),null).then(function(r){
-    if(r.status===404){return {parent:null,tree:null,exist:{},truncated:false};}
+  return http('GET',apiBase()+'/git/ref/heads/'+branch(),hasToken()?ghH():anonH(),null).then(function(r){
+    if(r.status===404){return {parent:null,tree:null,blobs:{},truncated:false};}
     if(r.status!==200){throw new Error(ghErr(r));}
     var parent=r.json.object.sha;
-    return http('GET',apiBase()+'/git/commits/'+parent,ghH(),null).then(function(c){
+    return http('GET',apiBase()+'/git/commits/'+parent,hasToken()?ghH():anonH(),null).then(function(c){
       if(c.status!==200){throw new Error(ghErr(c));}
       var tsha=c.json.tree.sha;
-      return http('GET',apiBase()+'/git/trees/'+tsha+'?recursive=1',ghH(),null).then(function(t){
-        var exist={},l=(t.json&&t.json.tree)||[];
-        for(var i=0;i<l.length;i++){if(l[i].type==='blob'){exist[l[i].path]=1;}}
-        return {parent:parent,tree:tsha,exist:exist,truncated:!!(t.json&&t.json.truncated)};
+      return http('GET',apiBase()+'/git/trees/'+tsha+'?recursive=1',hasToken()?ghH():anonH(),null).then(function(t){
+        var blobs={},l=(t.json&&t.json.tree)||[];
+        for(var i=0;i<l.length;i++){if(l[i].type==='blob'){blobs[l[i].path]=l[i].sha;}}
+        return {parent:parent,tree:tsha,blobs:blobs,truncated:!!(t.json&&t.json.truncated)};
       });
     });
   });
 }
+function readDataFrom(head){
+  if(!head.blobs[RK]){return Promise.resolve(null);}
+  return blobRaw(head.blobs[RK]).then(parsePayload);
+}
 function pathExists(p){
-  return http('GET',apiBase()+'/contents/'+p+'?ref='+branch()+'&t='+now(),ghH(),null).then(function(r){return r.status===200;}).catch(function(){return false;});
+  return http('GET',apiBase()+'/contents/'+p+'?ref='+branch()+'&t='+Date.now(),hasToken()?ghH():anonH(),null).then(function(r){return r.status===200;}).catch(function(){return false;});
 }
 function makeBlob(b64){
   return http('POST',apiBase()+'/git/blobs',ghH(),JSON.stringify({content:b64,encoding:'base64'})).then(function(r){
@@ -656,7 +723,7 @@ function buildEntries(head,list,prog){
   order.forEach(function(p){
     var c=map[p];
     if(c.del){
-      if(head.exist[p]){slots.push(Promise.resolve({path:p,mode:'100644',type:'blob',sha:null}));}
+      if(head.blobs[p]){slots.push(Promise.resolve({path:p,mode:'100644',type:'blob',sha:null}));}
       else if(head.truncated){slots.push(pathExists(p).then(function(y){return y?{path:p,mode:'100644',type:'blob',sha:null}:null;}));}
       return;
     }
@@ -675,17 +742,18 @@ function buildEntries(head,list,prog){
 }
 function commitTree(head,entries,msg){
   if(!entries.length){return Promise.resolve(true);}
-  var body=head.tree?{base_tree:head.tree,tree:entries}:{tree:entries};
-  return http('POST',apiBase()+'/git/trees',ghH(),JSON.stringify(body)).then(function(t){
+  var who={name:ghUser()||'Jawhara Sync',email:(ghUser()||'user')+'@users.noreply.github.com',date:new Date().toISOString()};
+  var treeBody=head.tree?{base_tree:head.tree,tree:entries}:{tree:entries};
+  return http('POST',apiBase()+'/git/trees',ghH(),JSON.stringify(treeBody)).then(function(t){
     if(t.status<200||t.status>=300){throw new Error('tree — '+ghErr(t));}
-    return http('POST',apiBase()+'/git/commits',ghH(),JSON.stringify({message:msg,tree:t.json.sha,parents:head.parent?[head.parent]:[]})).then(function(c){
+    return http('POST',apiBase()+'/git/commits',ghH(),JSON.stringify({message:msg,tree:t.json.sha,parents:head.parent?[head.parent]:[],author:who,committer:who})).then(function(c){
       if(c.status<200||c.status>=300){throw new Error('commit — '+ghErr(c));}
       var sha=c.json.sha;
       var call=head.parent
         ? http('PATCH',apiBase()+'/git/refs/heads/'+branch(),ghH(),JSON.stringify({sha:sha,force:false}))
         : http('POST',apiBase()+'/git/refs',ghH(),JSON.stringify({ref:'refs/heads/'+branch(),sha:sha}));
       return call.then(function(rr){
-        if(rr.status===409||rr.status===422){var e=new Error('تعارض في الفرع');e.conflict=true;throw e;}
+        if(rr.status===409||rr.status===422){var e=new Error('ref — '+ghErr(rr));e.conflict=true;throw e;}
         if(rr.status<200||rr.status>=300){throw new Error('ref — '+ghErr(rr));}
         return sha;
       });
@@ -693,13 +761,33 @@ function commitTree(head,entries,msg){
   });
 }
 function initEmptyRepo(txt){
-  return http('PUT',apiBase()+'/contents/'+RK,ghH(),JSON.stringify({message:'تهيئة المستودع',content:b64enc(txt),branch:branch()})).then(function(r){
+  var who={name:ghUser()||'Jawhara Sync',email:(ghUser()||'user')+'@users.noreply.github.com'};
+  return http('PUT',apiBase()+'/contents/'+RK,ghH(),JSON.stringify({message:'تهيئة المستودع',content:b64enc(txt),branch:branch(),committer:who})).then(function(r){
     if(r.status<200||r.status>=300){throw new Error('init — '+ghErr(r));}
     return true;
   });
 }
 
-/* ===== الدمج ===== */
+/* ===== دمج على مستوى الحقل ===== */
+function mergeBen(A,B){
+  var base=(A.u||0)>=(B.u||0)?A:B, other=base===A?B:A;
+  var out=clone(base);
+  out.fu=assign({},other.fu||{},base.fu||{});
+  var k;
+  for(k in (other.fu||{})){
+    if((other.fu[k]||0)>((base.fu||{})[k]||0)){out[k]=clone(other[k]);out.fu[k]=other.fu[k];}
+  }
+  out.items=out.items||{};
+  for(k in (other.items||{})){
+    var oi=other.items[k],bi=base.items&&base.items[k];
+    if(!bi){out.items[k]=clone(oi);continue;}
+    if((oi.u||0)>(bi.u||0)){out.items[k]=clone(oi);continue;}
+    if(oi.file&&bi.file&&(oi.file.u||0)>(bi.file.u||0)){out.items[k]=assign(clone(bi),{file:clone(oi.file)});}
+    else{out.items[k]=clone(bi);}
+  }
+  if(other.inc&&(!base.inc||(other.inc.u||0)>((base.inc||{}).u||0))){out.inc=clone(other.inc);}
+  return out;
+}
 function mergeData(local,remote){
   if(!remote){return local;}
   var out=blankData();
@@ -713,15 +801,21 @@ function mergeData(local,remote){
     if(!b||!b.id){return;}
     var t=tombs[b.id]||0;
     if(t>=(b.u||0)){return;}
-    var cur=map[b.id];
-    if(!cur||(b.u||0)>=(cur.u||0)){map[b.id]=b;}
+    if(map[b.id]){map[b.id]=mergeBen(map[b.id],b);}
+    else{map[b.id]=clone(b);}
   }
   (remote.items||[]).forEach(put);
   (local.items||[]).forEach(put);
   var items=[];for(k in map){items.push(map[k]);}
   items.sort(function(a,b){return (a.order||0)-(b.order||0);});
   var vm={};
-  function pv(v){if(!v||!v.id){return;}var c=vm[v.id];if(!c||(v.u||0)>=(c.u||0)){vm[v.id]=v;}}
+  function pv(v){
+    if(!v||!v.id){return;}
+    var t=tombs['v:'+v.id]||0;
+    if(t>=(v.u||0)){return;}
+    var c=vm[v.id];
+    if(!c||(v.u||0)>=(c.u||0)){vm[v.id]=clone(v);}
+  }
   (remote.views||[]).forEach(pv);(local.views||[]).forEach(pv);
   var views=[];for(k in vm){views.push(vm[k]);}
   out.items=items;out.tombs=tombs;out.views=views;
@@ -756,6 +850,7 @@ function setSync(st,msg){
 function scheduleSync(delay){
   if(!hasToken()){setSync('off');return;}
   if(AUTH_BAD){setSync('err','رمز مرفوض');return;}
+  if(REMOTE_LOCKED){setSync('err','أدخل مفتاح التشفير');return;}
   if(!CRY.on){setSync('err','فعّل التشفير أولاً — المستودع عام');return;}
   setSync('dirty');
   clearTimeout(SYNC.timer);
@@ -774,40 +869,42 @@ function sealPayload(rev){
   var d=clone(S.data);
   d.items=d.items.filter(function(b){return !b.demo;});
   delete d.cfg.token;
-  d.v=17;d.rev=rev;
+  d.v=20;d.rev=rev;
   var txt=JSON.stringify(d);
-  if(CRY.on){return encText(txt);}
+  if(CRY.on){
+    return encBuf(CRY.key,new TextEncoder().encode(txt)).then(function(whole){return JSON.stringify({v:20,enc:2,c:bufToB64(whole)});});
+  }
   return Promise.resolve(txt);
 }
 function syncNow(manual){
   if(!hasToken()){setSync('off');if(manual){connSheet();}return;}
   if(AUTH_BAD){setSync('err','رمز مرفوض');if(manual){connSheet();}return;}
+  if(REMOTE_LOCKED){setSync('err','أدخل مفتاح التشفير');if(manual){keyPromptSheet();}return;}
   if(!CRY.on){setSync('err','فعّل التشفير أولاً');if(manual){connSheet();}return;}
   if(SYNC.busy){SYNC.again=true;if(manual){toast('جاري المزامنة… سيُضاف تغييرك');}return;}
   SYNC.busy=true;setSync('busy','جاري القراءة…');
   var attempt=0,pushedRev=0,snap={},missing=0;
   function cycle(){
     attempt++;
-    return readRemote().then(function(rem){
-      if(rem){
-        if((rem.rev||0)>baseRev()){
+    return headInfo().then(function(head){
+      return readDataFrom(head).then(function(rem){
+        var hadLocal=dirty();
+        if(rem){
           applyMerged(mergeData(S.data,rem));
-          setBaseRev(rem.rev||0);
+          if(hadLocal){S.data.rev=(S.data.rev||0)+1;saveLocal();}
+          else{setBaseRev(rem.rev||0);}
         }
-      }
-      pushedRev=Math.max(S.data.rev||0,baseRev())+1;
-      S.data.rev=pushedRev;saveLocal();
-      snap={};for(var k in QUEUE){snap[k]=QUEUE[k];}
-      var col=collectChanges();missing=col.missing;
-      return sealPayload(pushedRev).then(function(txt){
-        return headInfo().then(function(head){
+        pushedRev=Math.max(S.data.rev||0,(rem&&rem.rev)||0)+1;
+        S.data.rev=pushedRev;saveLocal();
+        snap={};for(var k in QUEUE){snap[k]=QUEUE[k];}
+        var col=collectChanges();missing=col.missing;
+        return sealPayload(pushedRev).then(function(txt){
           var msg='مزامنة المستفيدين — '+new Date().toISOString();
           var prog=function(d,t){setSync('busy','جاري الرفع… '+d+'/'+t);};
           if(!head.parent){
             return initEmptyRepo(txt).then(function(){return headInfo();}).then(function(h2){
-              var fileList=col.ch.slice();
-              if(!fileList.length){return true;}
-              return buildEntries(h2,fileList,prog).then(function(en){return commitTree(h2,en,msg);});
+              if(!col.ch.length){return true;}
+              return buildEntries(h2,col.ch,prog).then(function(en){return commitTree(h2,en,msg);});
             });
           }
           var list=col.ch.concat([{path:RK,b64:b64enc(txt)}]);
@@ -815,7 +912,7 @@ function syncNow(manual){
         });
       });
     }).catch(function(e){
-      if(e&&e.conflict&&attempt<3){return cycle();}
+      if(e&&e.conflict&&attempt<4){return cycle();}
       throw e;
     });
   }
@@ -833,6 +930,7 @@ function syncNow(manual){
   }).catch(function(e){
     SYNC.busy=false;
     var m=String(e.message||e);
+    if(e&&e.locked){REMOTE_LOCKED=true;setSync('err',e.wrongKey?'المفتاح غير مطابق':'أدخل مفتاح التشفير');if(manual){keyPromptSheet();}return;}
     setSync('err',m);logSync('فشل: '+m,false);
     if(manual){toast('فشل الرفع — '+m);}
     if(!AUTH_BAD&&SYNC.tries<5){
@@ -843,36 +941,43 @@ function syncNow(manual){
   });
 }
 function pullOnly(manual){
-  return readRemote().then(function(rem){
+  return headInfo().then(function(head){
+    return readDataFrom(head);
+  }).then(function(rem){
     if(!rem){if(manual){toast('لا توجد نسخة منشورة بعد');}return;}
-    if((rem.rev||0)>baseRev()){
-      applyMerged(mergeData(S.data,rem));
-      setBaseRev(rem.rev||0);
-    }
+    var hadLocal=dirty();
+    applyMerged(mergeData(S.data,rem));
+    if(hadLocal){S.data.rev=(S.data.rev||0)+1;saveLocal();}
+    else{setBaseRev(rem.rev||0);}
     setSync(pendingCount()?'dirty':'ok');
     if(manual){toast('تم جلب آخر نسخة ✔');}
-  }).catch(function(e){if(manual){toast('تعذر الجلب: '+String(e.message||e));}});
+  }).catch(function(e){
+    if(e&&e.locked){REMOTE_LOCKED=true;setSync('err',e.wrongKey?'المفتاح غير مطابق':'أدخل مفتاح التشفير');if(manual){keyPromptSheet();}return;}
+    if(manual){toast('تعذر الجلب: '+String(e.message||e));}
+  });
 }
 function repairSync(){
   if(!hasToken()||AUTH_BAD){connSheet();return;}
+  if(REMOTE_LOCKED){keyPromptSheet();return;}
   if(!CRY.on){connSheet();return;}
   if(SYNC.busy){toast('جاري المزامنة…');return;}
   SYNC.busy=true;setSync('busy','جاري الفحص…');
-  var pushedRev=0;
-  readRemote().then(function(rem){
+  var head=null,pushedRev=0;
+  headInfo().then(function(hd){
+    head=hd;
+    return readDataFrom(head);
+  }).then(function(rem){
     if(rem){applyMerged(mergeData(S.data,rem));}
     pushedRev=Math.max(S.data.rev||0,baseRev())+1;
     S.data.rev=pushedRev;saveLocal();
-    return headInfo();
-  }).then(function(head){
-    var want={},have={},i,j;
+    var want={},have={},i,j,p;
     for(i=0;i<S.data.items.length;i++){
       var ps=allPaths(S.data.items[i]);
       for(j=0;j<ps.length;j++){want[ps[j]]=1;if(FILES[ps[j]]&&FILES[ps[j]].b64){have[ps[j]]=1;}}
     }
-    var list=[],dels=0,adds=0,miss=0,p;
-    for(p in head.exist){if(p.indexOf('pdfs/')===0&&!want[p]){list.push({path:p,del:true});dels++;}}
-    for(p in want){if(!head.exist[p]){if(have[p]){list.push({path:p,b64:FILES[p].b64});adds++;}else{miss++;}}}
+    var list=[],dels=0,adds=0,miss=0;
+    for(p in head.blobs){if(p.indexOf('pdfs/')===0&&!want[p]){list.push({path:p,del:true});dels++;}}
+    for(p in want){if(!head.blobs[p]){if(have[p]){list.push({path:p,b64:FILES[p].b64});adds++;}else{miss++;}}}
     return sealPayload(pushedRev).then(function(txt){
       list.push({path:RK,b64:b64enc(txt)});
       return buildEntries(head,list,function(d,t){setSync('busy','جاري الإصلاح… '+d+'/'+t);}).then(function(en){return commitTree(head,en,'إصلاح المزامنة — '+new Date().toISOString());});
@@ -884,35 +989,53 @@ function repairSync(){
       toast('تم الإصلاح ✔ حُذف '+dels+' يتيم، رُفع '+adds+(miss?' · '+miss+' مفقود محلياً':''));
     });
   }).catch(function(e){
-    SYNC.busy=false;var m=String(e.message||e);
+    SYNC.busy=false;
+    if(e&&e.locked){REMOTE_LOCKED=true;setSync('err','أدخل مفتاح التشفير');keyPromptSheet();return;}
+    var m=String(e.message||e);
     setSync('err',m);logSync('فشل الإصلاح: '+m,false);toast('فشل الإصلاح: '+m);
   });
 }
 
-/* ===== حذف آمن مع تراجع ===== */
-function schedulePurge(paths,delay){
-  paths.forEach(function(p){
-    if(PURGE[p]){clearTimeout(PURGE[p]);}
-    PURGE[p]=setTimeout(function(){
-      delete PURGE[p];
-      delete UNDO_CACHE[p];
-      queueDel(p);
-      scheduleSync(600);
-    },delay||9000);
+/* ===== إعادة تشفير الملفات (enc2 = بايتات مباشرة، أصغر ~40%) ===== */
+function getPart(p){
+  if(FILES[p]&&FILES[p].b64){return Promise.resolve(FILES[p].b64);}
+  return http('GET',apiBase()+'/contents/'+p+'?ref='+branch()+'&t='+Date.now(),hasToken()?ghH():anonH(),null).then(function(r){
+    if(r.status===200&&r.json&&r.json.content){var b=String(r.json.content).replace(/\s/g,'');FILES[p]={id:p,b64:b};fPut(FILES[p]).catch(function(){});return b;}
+    if(r.json&&r.json.sha){return blobRaw(r.json.sha).then(function(t){var b2=btoa(t);FILES[p]={id:p,b64:b2};fPut(FILES[p]).catch(function(){});return b2;});}
+    throw new Error('الملف غير موجود في المستودع');
   });
 }
-function cancelPurge(paths){
-  paths.forEach(function(p){
-    if(PURGE[p]){
-      clearTimeout(PURGE[p]);
-      delete PURGE[p];
-      if(UNDO_CACHE[p]){
-        FILES[p]=UNDO_CACHE[p];
-        queueAdd(p);
-        fPut(UNDO_CACHE[p]).catch(function(){});
-        delete UNDO_CACHE[p];
-      }
+function concatParts(meta){
+  var ps=pathsOf(meta),chain=Promise.resolve('');
+  ps.forEach(function(p){chain=chain.then(function(acc){return getPart(p).then(function(b){return acc+b;});});});
+  return chain;
+}
+function rawBytesOf(meta,b64){
+  if(meta.enc===2){return Promise.resolve(new Uint8Array(b64ToBuf(b64)));}
+  if(meta.enc===1){
+    var o=JSON.parse(b64dec(b64));
+    return decBuf(CRY.key,new Uint8Array(b64ToBuf(o.c))).then(function(b){return new Uint8Array(b);});
+  }
+  return Promise.resolve(new Uint8Array(b64ToBuf(b64)));
+}
+function loadPdf(meta){
+  return concatParts(meta).then(function(b64){
+    if(meta.enc){
+      if(!CRY.on){throw new Error('الملف مشفّر — أدخل مفتاح التشفير');}
+      return rawBytesOf(meta,b64).then(function(whole){
+        return decBuf(CRY.key,whole).then(function(buf){return new Blob([buf],{type:'application/pdf'});});
+      }).catch(function(){throw new Error('الملف مشفّر بمفتاح مختلف — أدخل المفتاح الصحيح');});
     }
+    return new Blob([b64ToBuf(b64)],{type:'application/pdf'});
+  });
+}
+function storeEncPdf(key,bytes){
+  return encBuf(key,bytes).then(function(whole){
+    var b64=bufToB64(whole);
+    var parts=[],C=900000;
+    for(var i=0;i<b64.length;i+=C){parts.push(b64.slice(i,i+C));}
+    if(!parts.length){parts=[''];}
+    return parts;
   });
 }
 
@@ -933,14 +1056,18 @@ paintThm();
 function connBar(){
   var c=$('conn');if(!entered){c.innerHTML='';return;}
   var n=pendingCount(),h=[];
-  if(AUTH_BAD){h.push('<div class="conn bad"><span><b>رمز GitHub مرفوض.</b> أدخل رمزاً صحيحاً مرة واحدة وسيُحفظ دائماً.</span><button class="btn p sm" id="cfix" type="button">إصلاح الاتصال</button></div>');}
-  else if(!hasToken()){h.push('<div class="conn none"><span><b>غير متصل بالمستودع.</b> أضف رمز GitHub ليُحفظ دائماً وتُرفع التغييرات تلقائياً.</span><button class="btn y sm" id="cfix" type="button">ربط GitHub</button></div>');}
-  else if(!CRY.on){h.push('<div class="conn none"><span><b>التشفير غير مفعّل — والمستودع عام.</b> ولّد مفتاحاً الآن لحماية الهويات والرواتب وملفات PDF قبل أي رفع.</span><button class="btn y sm" id="cfix" type="button">تفعيل التشفير</button></div>');}
-  else if(n){h.push('<div class="conn wait"><span><b>بانتظار الرفع: '+n+' تغيير.</b> يُرفع تلقائياً بعد لحظات.</span><button class="btn p sm" id="cnow" type="button">رفع الآن</button></div>');}
-  else{h.push('<div class="conn good"><span><b>متصل بـ <span class="who" dir="ltr">'+esc(repo())+'</span></b> '+(ghUser()?'— <span class="who" dir="ltr">@'+esc(ghUser())+'</span>':'')+' · 🔒 مشفّر · كل التغييرات محفوظة.</span><button class="btn sm" id="cfix" type="button">إدارة الاتصال</button></div>');}
+  if(AUTH_BAD){h.push('<div class="conn bad"><span><b>رمز GitHub مرفوض.</b> أدخل رمزاً صحيحاً.</span><button class="btn p sm" id="cfix" type="button">إصلاح الاتصال</button></div>');}
+  else if(REMOTE_LOCKED){h.push('<div class="conn bad"><span><b>بيانات المستودع مشفّرة بمفتاح غير الموجود في هذه الجلسة.</b> أدخل المفتاح للمتابعة.<span class="errmsg">المفتاح لا يُخزَّن؛ يُطلب في كل جلسة لحماية البيانات.</span></span><button class="btn p sm" id="clockk" type="button">إدخال المفتاح</button></div>');}
+  else if(!hasToken()){h.push('<div class="conn none"><span><b>وضع القراءة فقط.</b> أضف رمز GitHub للرفع والمزامنة.</span><button class="btn y sm" id="cfix" type="button">ربط GitHub</button></div>');}
+  else if(!CRY.on){h.push('<div class="conn none"><span><b>التشفير غير مفعّل — والمستودع عام.</b> أنشئ مفتاحاً الآن (12 حرفاً فأكثر) قبل أي رفع.</span><button class="btn y sm" id="cfix" type="button">تفعيل التشفير</button></div>');}
+  else if(SYNC.st==='err'){h.push('<div class="conn bad"><span><b>تعذر الرفع.</b> '+esc(SYNC.msg)+'<span class="errmsg">'+esc(SYNC.msg)+'</span></span><span class="rf"><button class="btn sm" id="ccopy" type="button">نسخ الخطأ</button><button class="btn p sm" id="cnow" type="button">إعادة المحاولة</button></span></div>');}
+  else if(n){h.push('<div class="conn wait"><span><b>بانتظار الرفع: '+n+' تغيير.</b></span><button class="btn p sm" id="cnow" type="button">رفع الآن</button></div>');}
+  else{h.push('<div class="conn good"><span><b>متصل بـ <span class="who" dir="ltr">'+esc(repo())+'</span></b> '+(ghUser()?'— <span class="who" dir="ltr">@'+esc(ghUser())+'</span>':'')+' · 🔒 مشفّر · محفوظ.</span><button class="btn sm" id="cfix" type="button">إدارة الاتصال</button></div>');}
   c.innerHTML=h.join('');
   var x=$('cfix');if(x){x.onclick=connSheet;}
   var y=$('cnow');if(y){y.onclick=function(){syncNow(true);};}
+  var z=$('clockk');if(z){z.onclick=keyPromptSheet;}
+  var cp=$('ccopy');if(cp){cp.onclick=function(){copyText(SYNC.msg).then(function(ok){toast(ok?'تم نسخ نص الخطأ':'تعذر النسخ');});};}
 }
 function render(){
   if(!entered){return;}
@@ -975,7 +1102,7 @@ function home(){
   var mx=1;for(var k in cnt){if(cnt[k]>mx){mx=cnt[k];}}
   $('pipe').innerHTML=PIPE.map(function(p,idx){
     var no=p[0],t=p[1],hue=HUES[idx%HUES.length];
-    return '<button class="pr" type="button" data-s="'+no+'" aria-pressed="'+(stageF==String(no))+'"><i style="background:'+hue+'">'+no+'</i><span>'+esc(t)+'<span class="bar"><s style="width:'+(cnt[no]/mx*100)+'%;background:'+hue+'"></s></span></span><b>'+cnt[no]+'</b></button>';
+    return '<button class="pr" type="button" data-s="'+no+'" aria-pressed="'+(stageF==String(no))+'"><i style="background:'+hue+'">'+no+'</i><span>'+esc(t)+'<span class="bar"><s style="width:'+(cnt[no]/mx*100)+'%;background:'+ +hue.replace('#','0x')+'"></s></span></span><b>'+cnt[no]+'</b></button>';
   }).join('');
   $('seg').innerHTML=[['all','الكل',A.length],['prog','قيد الاستكمال',n.prog],['done','مكتملة',n.done],['inc','لم تكتمل',n.inc]].map(function(x){
     return '<button type="button" data-f="'+x[0]+'" aria-pressed="'+(filt===x[0])+'">'+x[1]+' '+x[2]+'</button>';
@@ -1046,6 +1173,7 @@ $('views').addEventListener('click',function(e){
     e.stopPropagation();e.preventDefault();
     var vid=d.getAttribute('data-del');
     if(activeView===vid){activeView='';}
+    S.data.tombs['v:'+vid]=nowS();
     S.data.views=(S.data.views||[]).filter(function(v){return v.id!==vid;});
     bump();toast('حُذف العرض');return;
   }
@@ -1056,10 +1184,16 @@ $('pipe').addEventListener('click',function(e){var b=e.target.closest('.pr');if(
 $('seg').addEventListener('click',function(e){var b=e.target.closest('button');if(!b){return;}filt=b.getAttribute('data-f');activeView='';home();});
 $('q').addEventListener('input',function(){activeView='';list();});
 $('ord').addEventListener('change',function(){activeView='';list();});
-$('sync').addEventListener('click',function(){if(!hasToken()||AUTH_BAD){connSheet();return;}if(!CRY.on){connSheet();return;}if(dirty()||SYNC.st==='err'){syncNow(true);}else{pullOnly(true);}});
+$('sync').addEventListener('click',function(){
+  if(REMOTE_LOCKED){keyPromptSheet();return;}
+  if(!hasToken()||AUTH_BAD){connSheet();return;}
+  if(!CRY.on){connSheet();return;}
+  if(dirty()||SYNC.st==='err'){syncNow(true);}else{pullOnly(true);}
+});
 $('refresh').addEventListener('click',function(){
   $('refresh').className='ib spin';
   var done=function(){$('refresh').className='ib';};
+  if(REMOTE_LOCKED){keyPromptSheet();done();return;}
   if(dirty()){syncNow(true);setTimeout(done,1500);}else{pullOnly(true).then(done,done);}
 });
 
@@ -1068,7 +1202,7 @@ function saveViewSheet(){
   $('fc').onclick=closeSheet;
   $('fs').onclick=function(){
     var n=$('v_name').value.trim();if(!n){$('fe').textContent='اكتب اسماً';return;}
-    var v={id:newId(),u:now(),name:n,filt:filt,stage:stageF,q:$('q').value,ord:$('ord').value};
+    var v={id:newId(),u:nowS(),name:n,filt:filt,stage:stageF,q:$('q').value,ord:$('ord').value};
     closeSheet();S.data.views=(S.data.views||[]).concat([v]);activeView=v.id;bump();toast('تم حفظ العرض ✔');
   };
 }
@@ -1084,7 +1218,7 @@ function bulkBar(){
   b.innerHTML='<b>محدد: '+ids.length+'</b><button class="btn" id="ball" type="button">تحديد الظاهر</button><button class="btn" id="binc" type="button">تعليم لم تكتمل</button><button class="btn" id="bdel" type="button">حذف المحدد</button><button class="btn" id="bclr" type="button">إلغاء</button>';
   $('ball').onclick=function(){var r=currentList();for(var i=0;i<r.length;i++){SEL[r[i].id]=1;}list();};
   $('bclr').onclick=function(){SEL={};list();};
-  $('binc').onclick=function(){var a=selIds();a.forEach(function(id){var b2=byId(id);if(b2){b2.inc={on:true,date:today(),note:'تعليم جماعي'};touch(b2);}});SEL={};bump();toast('تم التعليم');};
+  $('binc').onclick=function(){var a=selIds();a.forEach(function(id){var b2=byId(id);if(b2){b2.inc={on:true,date:today(),note:'تعليم جماعي',u:nowS()};touch(b2);}});SEL={};bump();toast('تم التعليم');};
   $('bdel').onclick=function(){var a=selIds();confirmSheet('حذف '+a.length+' مستفيد؟','يمكن التراجع خلال 9 ثوانٍ قبل حذف الملفات نهائياً.',function(){bulkDelete(a);});};
 }
 function bulkDelete(ids){
@@ -1092,10 +1226,10 @@ function bulkDelete(ids){
   ids.forEach(function(id){
     var b=byId(id);if(!b){return;}
     removed.push({ben:clone(b),index:S.data.items.indexOf(b)});
-    var bPaths=allPaths(b);
-    paths=paths.concat(bPaths);
-    bPaths.forEach(function(p){if(FILES[p]){UNDO_CACHE[p]=FILES[p];}});
-    S.data.tombs[id]=now();
+    var bp=allPaths(b);
+    bp.forEach(function(p){if(FILES[p]){UNDO_CACHE[p]=FILES[p];}});
+    paths=paths.concat(bp);
+    S.data.tombs[id]=nowS();
   });
   S.data.items=S.data.items.filter(function(x){return ids.indexOf(x.id)<0;});
   SEL={};bump();
@@ -1103,7 +1237,7 @@ function bulkDelete(ids){
   logSync('حذف '+removed.length+' مستفيد',true);
   toast('حُذف '+removed.length+' مستفيد','تراجع',function(){
     cancelPurge(paths);
-    removed.forEach(function(r){delete S.data.tombs[r.ben.id];r.ben.u=now();S.data.items.splice(Math.min(r.index,S.data.items.length),0,r.ben);});
+    removed.forEach(function(r){delete S.data.tombs[r.ben.id];r.ben.u=nowS();S.data.items.splice(Math.min(r.index,S.data.items.length),0,r.ben);});
     bump();toast('تمت الاستعادة ✔');
   });
 }
@@ -1133,7 +1267,7 @@ function dragUp(){
   if(d.to===d.from){list();return;}
   var ids=d.rows.map(function(r){return r.getAttribute('data-id');});
   var moved=ids.splice(d.from,1)[0];ids.splice(d.to,0,moved);
-  ids.forEach(function(id,i){var b=byId(id);if(b){b.order=i;b.u=now();}});
+  ids.forEach(function(id,i){var b=byId(id);if(b){b.order=i;b.u=nowS();}});
   var rest=S.data.items.filter(function(x){return ids.indexOf(x.id)<0;});
   rest.forEach(function(b,k){b.order=ids.length+k;});
   bump();toast('تم تحديث الترتيب');
@@ -1211,7 +1345,7 @@ function detail(b){
   h.push(kv('تاريخ المعاملة',ltr(fd(b.created))));
   if(b.note){h.push(kv('ملاحظات',esc(b.note),1));}
   h.push('</div></section>');
-  h.push('<section class="blk soft"><h2>محتويات الاضبارة</h2><p class="sub" style="margin-bottom:14px">كل تغيير يُرفع تلقائياً بعد قراءة نسخة المستودع ودمجها — لا كتابة عمياء.</p>');
+  h.push('<section class="blk soft"><h2>محتويات الاضبارة</h2><p class="sub" style="margin-bottom:14px">كل تغيير يُرفع بعد قراءة نفس الـcommit من المستودع — لا سباق ولا كتابة عمياء.</p>');
   for(i=0;i<ITEMS.length;i++){h.push(itemRow(b,i+1));}
   h.push('<div class="st '+(s==='done'?'d':'')+'"><button class="dotb" type="button" '+(s!=='done'?'data-a="fin"':'disabled')+' style="'+(s==='inc'?'background:var(--coral);border-color:var(--coral);color:#fff':'')+'">'+(s==='done'?CHECK:(s==='inc'?'×':11))+'</button>');
   h.push('<div class="sb" '+(s!=='done'?'role="button" tabindex="0" data-a="fin"':'')+'><b>اكتمال الاضبارة</b><span class="chip '+s+'" style="margin-top:2px">'+(s==='done'?'اكتملت كل الفقرات':(s==='inc'?'لم تكتمل':'تُحسب تلقائياً'))+'</span>');
@@ -1222,32 +1356,10 @@ function detail(b){
   $('back').onclick=function(){location.hash='';};
 }
 function curBen(){return byId(decodeURIComponent(location.hash.slice(3)));}
-
 function actToggle(b,n){
   b.items=b.items||{};var x=b.items[n]||(b.items[n]={});
   if(x.ok){x.ok=false;x.date='';}else{x.ok=true;x.date=today();}
-  touch(b);bump();
-}
-function getPart(p){
-  if(FILES[p]&&FILES[p].b64){return Promise.resolve(FILES[p].b64);}
-  var h=hasToken()?ghH():{'Accept':'application/vnd.github+json'};
-  return http('GET',apiBase()+'/contents/'+p+'?ref='+branch()+'&t='+now(),h,null).then(function(r){
-    if(r.status===200&&r.json&&r.json.content){var b=String(r.json.content).replace(/\s/g,'');FILES[p]={id:p,b64:b};fPut(FILES[p]).catch(function(){});return b;}
-    if(r.json&&r.json.sha){return blobText(r.json.sha).then(function(t){var b2=btoa(t);FILES[p]={id:p,b64:b2};fPut(FILES[p]).catch(function(){});return b2;});}
-    throw new Error('الملف غير موجود في المستودع');
-  });
-}
-function loadPdf(meta){
-  var ps=pathsOf(meta),chain=Promise.resolve('');
-  ps.forEach(function(p){chain=chain.then(function(acc){return getPart(p).then(function(b){return acc+b;});});});
-  return chain.then(function(b64){
-    if(meta.enc){
-      if(!CRY.on){throw new Error('الملف مشفّر — أدخل مفتاح التشفير');}
-      var o=JSON.parse(b64dec(b64));
-      return decBuf(o.i,o.c).then(function(buf){return new Blob([buf],{type:'application/pdf'});});
-    }
-    return new Blob([b64ToBuf(b64)],{type:'application/pdf'});
-  });
+  x.u=nowS();touch(b);bump();
 }
 function actOpen(b,n,download){
   var f=fileMeta(b,n);if(!f){return;}
@@ -1261,67 +1373,68 @@ function actOpen(b,n,download){
     }else if(win){win.location=url;}
     else{toast('المتصفح منع النافذة — استخدم تنزيل');}
     setTimeout(function(){URL.revokeObjectURL(url);},120000);
-  }).catch(function(e){if(win){try{win.close();}catch(ex){}}toast('تعذر الجلب: '+String(e.message||e));});
+  }).catch(function(e){if(win){try{win.close();}catch(ex){}}toast(String(e.message||e));});
 }
 function actRemoveFile(b,n){
   var f=fileMeta(b,n);if(!f){return;}
   var ps=pathsOf(f),meta=clone(f);
   ps.forEach(function(p){if(FILES[p]){UNDO_CACHE[p]=FILES[p];}});
-  delete b.items[n].file;touch(b);bump();
+  delete b.items[n].file;
+  b.items[n]=b.items[n]||{};b.items[n].u=nowS();
+  touch(b);bump();
   schedulePurge(ps,9000);
   logSync('حذف ملف «'+ITEMS[n-1][0]+'»',true);
   toast('حُذف الملف','تراجع',function(){
     cancelPurge(ps);
-    b.items[n]=b.items[n]||{};b.items[n].file=meta;touch(b);bump();toast('تمت الاستعادة ✔');
+    var live=byId(b.id);if(!live){return;}
+    live.items[n]=live.items[n]||{};live.items[n].file=meta;live.items[n].u=nowS();touch(live);bump();toast('تمت الاستعادة ✔');
   });
 }
 function actDeleteBen(b){
   confirmSheet('حذف "'+b.name+'"؟','يمكن التراجع خلال 9 ثوانٍ قبل حذف الملفات نهائياً.',function(){
     var idx=S.data.items.indexOf(b),copy=clone(b),ps=allPaths(b);
     ps.forEach(function(p){if(FILES[p]){UNDO_CACHE[p]=FILES[p];}});
-    S.data.tombs[b.id]=now();
+    S.data.tombs[b.id]=nowS();
     S.data.items=S.data.items.filter(function(x){return x.id!==b.id;});
     location.hash='';bump();
     schedulePurge(ps,9000);
     logSync('حذف المستفيد '+b.name,true);
     toast('حُذف المستفيد','تراجع',function(){
-      cancelPurge(ps);delete S.data.tombs[copy.id];copy.u=now();
+      cancelPurge(ps);delete S.data.tombs[copy.id];copy.u=nowS();
       S.data.items.splice(Math.min(idx,S.data.items.length),0,copy);bump();toast('تمت الاستعادة ✔');
     });
   });
 }
 function pickFile(b,n){
+  if(!CRY.on){toast('فعّل التشفير أولاً — لا يُرفع أي ملف بدون تشفير');connSheet();return;}
   var inp=document.createElement('input');inp.type='file';inp.accept='application/pdf,.pdf';
   inp.onchange=function(){
     var f=inp.files[0];if(!f){return;}
     if(f.type!=='application/pdf'&&!/\.pdf$/i.test(f.name)){toast('PDF فقط');return;}
     if(f.size>40*1048576){toast('أكبر من 40MB');return;}
-    if(!CRY.on){toast('فعّل التشفير أولاً من الإعدادات');return;}
-    toast('جاري التجهيز…');
+    toast('جاري التشفير والتجهيز…');
     var rd=new FileReader();
     rd.onload=function(){
-      var buf=rd.result;
-      encBuf(buf).then(function(o){
-        var b64=b64enc(JSON.stringify(o));
-        var parts=[],C=900000;
-        for(var i=0;i<b64.length;i+=C){parts.push(b64.slice(i,i+C));}
-        if(!parts.length){parts=[''];}
-        var base='pdfs/'+b.id+'-'+n+'-'+now().toString(36)+'.pdf';
+      var bytes=new Uint8Array(rd.result);
+      storeEncPdf(CRY.key,bytes).then(function(parts){
+        var base='pdfs/'+b.id+'-'+n+'-'+Date.now().toString(36)+'.pdf';
         var old=fileMeta(b,n),op=old?pathsOf(old):[];
-        var meta={name:f.name,size:f.size,addedAt:today(),path:base,parts:parts.length,enc:1};
+        var meta={name:f.name,size:f.size,addedAt:today(),path:base,parts:parts.length,enc:2,u:nowS()};
         var ps=pathsOf(meta),chain=Promise.resolve();
         ps.forEach(function(p,idx){
           FILES[p]={id:p,b64:parts[idx]};queueAdd(p);
           chain=chain.then(function(){return fPut(FILES[p]).catch(function(){});});
         });
         chain.then(function(){
-          b.items=b.items||{};var x=b.items[n]||(b.items[n]={});
-          x.file=meta;if(!x.ok){x.ok=true;x.date=today();}
-          touch(b);bump();schedulePurge(op,9000);
+          var live=byId(b.id)||b;
+          live.items=live.items||{};live.items[n]=live.items[n]||{};
+          live.items[n].file=meta;live.items[n].u=nowS();
+          if(!live.items[n].ok){live.items[n].ok=true;live.items[n].date=today();}
+          touch(live);bump();schedulePurge(op,9000);
           logSync((old?'استبدال':'رفع')+' «'+ITEMS[n-1][0]+'»',true);
-          toast('تم الرفع ✔ يُزامن الآن');
+          toast('تم الرفع المشفر ✔ يُزامن الآن');
         });
-      }).catch(function(){toast('تعذر التجهيز');});
+      }).catch(function(){toast('تعذر التشفير');});
     };
     rd.readAsArrayBuffer(f);
   };
@@ -1338,7 +1451,7 @@ $('detail').addEventListener('keydown',function(e){
 });
 
 /* ===== النوافذ ===== */
-function openSheet(html,wide,benId,itemN){
+function openSheet(html,wide){
   lastFocus=document.activeElement;
   $('mdl').className='mdl'+(wide?' wide':'');$('mdl').innerHTML=html;$('ov').hidden=false;document.body.style.overflow='hidden';
   var f=$('mdl').querySelector('input,textarea,button');if(f&&matchMedia('(pointer:fine)').matches){f.focus();}
@@ -1352,7 +1465,7 @@ $('mdl').addEventListener('click',function(e){
   var bs=box.querySelectorAll('button');for(var i=0;i<bs.length;i++){bs[i].setAttribute('aria-pressed',bs[i]===o?'true':'false');}
 });
 $('mdl').addEventListener('input',function(e){
-  if(e.target.classList.contains('money')){var n=dig(e.target.value).replace(/\D/g,'');e.target.value=n?(+n).toLocaleString('en-US'):'';}
+  if(e.target.classList.contains('money')){var n=dig(e.target.value).replace(/[^\d]/g,'');e.target.value=n?(+n).toLocaleString('en-US'):'';}
 });
 function dv(id){var el=$(id);return el?el.getAttribute('data-v'):'';}
 function fld(id,l,v,o){
@@ -1371,22 +1484,88 @@ function confirmSheet(h,p,ok){
   openSheet('<h3>'+esc(h)+'</h3><p>'+esc(p)+'</p><div class="acts2 rf"><button class="btn d" id="cy" type="button">تأكيد</button><button class="btn" id="cn" type="button">إلغاء</button></div>');
   $('cn').onclick=closeSheet;$('cy').onclick=function(){closeSheet();ok();};
 }
+function keyPromptSheet(){
+  openSheet('<h3>المستودع مشفّر 🔒</h3><p>أدخل مفتاح التشفير المستخدم عند أول تفعيل. المفتاح يبقى في ذاكرة هذه الجلسة فقط ولا يُخزَّن.</p>'+fld('k_in','مفتاح التشفير','',{type:'password',ph:'****-****-****'})+'<div class="fe" id="fe"></div><div class="acts2 rf"><button class="btn p" id="ks" type="button">فتح</button><button class="btn" id="fc" type="button">لاحقاً</button></div>');
+  $('fc').onclick=function(){closeSheet();};
+  $('ks').onclick=function(){
+    var v=$('k_in').value.trim();
+    if(!v){$('fe').textContent='أدخل المفتاح';return;}
+    setKeyPass(v).then(function(){
+      return headInfo().then(function(head){return readDataFrom(head);}).then(function(){
+        REMOTE_LOCKED=false;closeSheet();toast('تم فتح المفتاح ✔');
+        if(dirty()){syncNow(false);}else{pullOnly(false);}
+      });
+    }).catch(function(e){
+      clearKey();
+      $('fe').textContent=(e&&e.locked)?'❌ المفتاح غير صحيح — جرّب المفتاح الأصلي':'❌ '+String(e.message||e);
+    });
+  };
+}
+/* إعادة تشفير كاملة بمفتاح جديد في commit واحد */
+function performRekey(newPass){
+  var oldKey=CRY.key;
+  return setKeyPass(newPass).then(function(){
+    return headInfo();
+  }).then(function(head){
+    var changes=[],chain=Promise.resolve(),i,j;
+    var bens=S.data.items.slice();
+    bens.forEach(function(b){
+      for(var n=1;n<=10;n++){
+        (function(bb,nn){
+          var m=fileMeta(bb,nn);if(!m){return;}
+          chain=chain.then(function(){
+            return concatParts(m).then(function(b64){
+              return rawBytesOf(m,b64).then(function(raw){
+                return storeEncPdf(CRY.key,raw).then(function(parts){
+                  var base='pdfs/'+bb.id+'-'+nn+'-'+Date.now().toString(36)+'.pdf';
+                  var meta={name:m.name,size:m.size,addedAt:m.addedAt,path:base,parts:parts.length,enc:2,u:nowS()};
+                  var ps=pathsOf(meta);
+                  ps.forEach(function(p,idx){changes.push({path:p,b64:parts[idx]});FILES[p]={id:p,b64:parts[idx]};});
+                  pathsOf(m).forEach(function(op){changes.push({path:op,del:true});delete FILES[op];});
+                  bb.items[nn].file=meta;
+                });
+              });
+            }).catch(function(){});
+          });
+        })(b,n);
+      }
+    });
+    return chain.then(function(){
+      var pushedRev=Math.max(S.data.rev||0,baseRev())+1;
+      S.data.rev=pushedRev;
+      return sealPayload(pushedRev).then(function(txt){
+        changes.push({path:RK,b64:b64enc(txt)});
+        return buildEntries(head,changes,function(d,t){setSync('busy','إعادة التشفير… '+d+'/'+t);}).then(function(en){
+          return commitTree(head,en,'إعادة تشفير كاملة — '+new Date().toISOString());
+        }).then(function(){
+          setBaseRev(pushedRev);
+          QUEUE={};saveQueue();
+          return pushedRev;
+        });
+      });
+    });
+  }).catch(function(e){
+    CRY.key=oldKey;
+    throw e;
+  });
+}
 function connSheet(){
   var t=getToken(),u=ghUser();
-  var stat=AUTH_BAD?'<span class="dot bad"></span> الرمز مرفوض':(t?'<span class="dot on"></span> محفوظ دائماً'+(u?' — <b dir="ltr">@'+esc(u)+'</b>':''):'<span class="dot off"></span> لا يوجد رمز');
+  var stat=AUTH_BAD?'<span class="dot bad"></span> الرمز مرفوض':(t?'<span class="dot on"></span> محفوظ'+(u?' — <b dir="ltr">@'+esc(u)+'</b>':''):'<span class="dot off"></span> لا يوجد رمز');
   var h=[];
-  h.push('<h3>الاتصال والحماية</h3><p>الرمز والمفتاح يُحفظان في هذا المتصفح فقط ولا يُرفعان أبداً.</p>');
+  h.push('<h3>الاتصال والحماية</h3><p>الرمز يُحفظ في sessionStorage افتراضياً (يُمسح عند إغلاق التبويب). المفتاح لا يُخزَّن إطلاقاً ويُطلب كل جلسة.</p>');
   h.push('<div class="connbox"><div class="connstat">'+stat+'</div>');
-  h.push(fld('c_tok','رمز GitHub',t,{cls:'mono',type:'password',ph:'github_pat_… أو ghp_…',hint:'Fine-grained لهذا المستودع فقط، صلاحية Contents: Read and write.'}));
-  h.push('<label class="sw" style="margin-top:10px"><input type="checkbox" id="csess"> حفظ الرمز في هذه الجلسة فقط (أكثر أماناً)</label>');
+  h.push(fld('c_tok','رمز GitHub',t,{cls:'mono',type:'password',ph:'github_pat_…',hint:'Fine-grained لمستودع '+repo()+' فقط، صلاحية Contents: Read and write.'}));
+  h.push('<label class="sw" style="margin-top:10px"><input type="checkbox" id="cperm"> حفظ دائم في هذا الجهاز (أقل أماناً)</label>');
   h.push('<div class="acts2 rf"><button class="btn sm" id="cshow" type="button">إظهار</button><button class="btn sm d" id="cclear" type="button">مسح الرمز</button></div>');
   h.push('<div class="g2">'+fld('c_repo','المستودع',repo(),{dir:'ltr',cls:'mono'})+fld('c_branch','الفرع',branch(),{dir:'ltr',cls:'mono'})+'</div>');
   h.push('<div class="fe" id="fe"></div><div class="acts2 rf"><button class="btn g" id="ctest" type="button">اختبار وحفظ</button><button class="btn" id="fc" type="button">إغلاق</button></div></div>');
   h.push('<div class="sec g">التشفير (إلزامي — المستودع عام)</div>');
-  h.push('<p>المفتاح يشفّر البيانات وملفات PDF قبل رفعها. <b>احتفظ به</b>: أي جهاز جديد يحتاجه لقراءة المستودع.</p>');
-  h.push('<div class="connstat">'+(CRY.on?'<span class="dot on"></span> مفعّل':'<span class="dot off"></span> غير مفعّل')+'</div>');
-  h.push(fld('c_key','مفتاح التشفير',lsGet(KK),{type:'password',ph:'اتركه فارغاً للتوليد التلقائي',hint:'6 أحرف على الأقل، أو اتركه فارغاً ليُولَّد تلقائياً.'}));
-  h.push('<div class="acts2 rf"><button class="btn g" id="kset" type="button">حفظ / توليد المفتاح</button><button class="btn" id="kcopy" type="button">نسخ المفتاح الحالي</button></div>');
+  h.push('<p>المفتاح 12 حرفاً فأكثر (أو توليد تلقائي 32). تغيير المفتاح يعيد تشفير كل شيء في commit واحد ولا يُحفظ المفتاح الجديد إلا بعد نجاح الرفع.</p>');
+  h.push('<div class="connstat">'+(CRY.on?'<span class="dot on"></span> مفعّل لهذه الجلسة':'<span class="dot off"></span> غير مفعّل')+(LAST_REMOTE_ENC&&!CRY.on?' · <span class="dot bad"></span> المستودع مقفول':'')+'</div>');
+  h.push(fld('c_key','مفتاح التشفير الجديد','',{type:'password',ph:'اتركه فارغاً للتوليد التلقائي',hint:'12 حرفاً على الأقل.'}));
+  h.push('<div class="acts2 rf"><button class="btn g" id="kset" type="button">تفعيل / تغيير المفتاح</button><button class="btn" id="kcopy" type="button">نسخ مفتاح الجلسة</button></div>');
+  h.push('<div class="guide"><b>ملاحظة أمنية</b>: الملفات غير المشفرة القديمة تبقى في سجل git العام حتى لو حذفتها لاحقاً. الحل الجذري: أنشئ مستودعاً جديداً (أو اجعله Private) وانقل البيانات المشفرة فقط إليه من «الإعدادات ← تغيير المستودع».</div>');
   openSheet(h.join(''),true);
   $('fc').onclick=closeSheet;
   $('cshow').onclick=function(){var i=$('c_tok');i.type=i.type==='password'?'text':'password';};
@@ -1405,7 +1584,7 @@ function connSheet(){
       return http('GET','https://api.github.com/repos/'+rp,H,null).then(function(r2){
         if(r2.status!==200){fe.textContent='❌ لا وصول للمستودع';$('ctest').disabled=false;return;}
         if(!(r2.json.permissions&&r2.json.permissions.push)){fe.textContent='❌ الرمز يقرأ فقط';$('ctest').disabled=false;return;}
-        setToken(tok,$('csess').checked);lsSet(TU,login);AUTH_BAD=false;
+        setToken(tok,$('cperm').checked);setGhUser(login);AUTH_BAD=false;
         S.data.cfg.repo=rp;S.data.cfg.branch=br;bump();
         fe.className='fe ok';fe.textContent='✔ متصل — @'+login;
         $('ctest').disabled=false;setSync(CRY.on?'ok':'dirty');toast('تم الحفظ ✔');
@@ -1416,19 +1595,29 @@ function connSheet(){
   $('kset').onclick=function(){
     if(!hasCrypto()){toast('المتصفح لا يدعم التشفير');return;}
     var v=$('c_key').value.trim();
-    if(!v){
-      var chars='abcdefghijkmnpqrstuvwxyz23456789',s='';
-      for(var i=0;i<24;i++){s+=chars.charAt(Math.floor(Math.random()*chars.length));if(i===7||i===15){s+='-';}}
-      v=s;
+    if(!v){v=genPass();}
+    if(v.length<12){toast('المفتاح 12 حرفاً على الأقل');return;}
+    if(CRY.on&&LAST_REMOTE_ENC){
+      confirmSheet('تغيير المفتاح؟','سيُفك التشفير بالمفتاح الحالي ويُعاد بالمفتاح الجديد لكل البيانات والملفات في commit واحد. احتفظ بالمفتاح الجديد بعد النجاح.',function(){
+        closeSheet();toast('جاري إعادة التشفير…');
+        performRekey(v).then(function(){
+          toast('تم تغيير المفتاح ✔ انسخه الآن واحتفظ به');
+          copyText(v);
+          setSync('ok');render();
+        }).catch(function(e){toast('فشل تغيير المفتاح: '+String(e.message||e));});
+      });
+      return;
     }
-    if(v.length<6){toast('المفتاح 6 أحرف على الأقل');return;}
-    lsSet(KK,v);
-    initKey().then(function(){bump();closeSheet();toast('تم تفعيل التشفير ✔ انسخ المفتاح واحتفظ به');connSheet();});
+    setKeyPass(v).then(function(){
+      bump();closeSheet();
+      toast('تم تفعيل التشفير ✔ انسخ المفتاح واحتفظ به');
+      copyText(v);
+      syncNow(false);
+    });
   };
   $('kcopy').onclick=function(){
-    var k=lsGet(KK);
-    if(!k){toast('لا يوجد مفتاح بعد');return;}
-    copyText(k).then(function(ok){toast(ok?'تم نسخ المفتاح ✔':'تعذر النسخ');});
+    if(!CRY.pass){toast('لا يوجد مفتاح في هذه الجلسة');return;}
+    copyText(CRY.pass).then(function(ok){toast(ok?'تم نسخ المفتاح ✔':'تعذر النسخ');});
   };
 }
 function formSheet(b){
@@ -1455,7 +1644,7 @@ function formSheet(b){
   h.push('<div class="g2">'+fld('f_gs','راتب الكفيل',gsShown,{im:'numeric',cls:'money'})+fld('f_gp','هاتف الكفيل',b.gphone||'',{im:'tel',dir:'ltr'})+'</div>');
   h.push(fld('f_note','ملاحظات',b.note||'',{ta:1}));
   h.push('<div class="fe" id="fe"></div><div class="acts2 rf"><button class="btn p" id="fs" type="button">حفظ</button><button class="btn" id="fc" type="button">إلغاء</button></div>');
-  openSheet(h.join(''),true,id,0);
+  openSheet(h.join(''),true);
   $('fc').onclick=closeSheet;
   $('fs').onclick=function(){
     function g(i){return $(i).value.trim();}
@@ -1465,70 +1654,94 @@ function formSheet(b){
     var amount=mon('f_amt');if(!amount){$('fe').textContent='اكتب المبلغ';return;}
     var gsRaw=g('f_gs');
     var gsVal=(!nw&&typeof b.gsal!=='number'&&b.gsal&&gsRaw===String(b.gsal))?b.gsal:mon('f_gs');
-    var v={name:name,mother:g('f_mother'),birthDate:g('f_bd'),birthPlace:g('f_bp'),marital:dv('o_mar'),nid:dig(g('f_nid')),hcard:dig(g('f_hc')),phone:dig(g('f_ph')),complex:g('f_cx'),unit:dig(g('f_unit')),down:mon('f_down'),amount:amount,job:dv('o_job'),dept:g('f_dept'),bank:g('f_bank'),salN:mon('f_sn'),salT:mon('f_st'),prev:dv('o_prev')==='نعم'?'yes':'no',gname:g('f_gn'),gdept:g('f_gd'),gsal:gsVal,gphone:dig(g('f_gp')),note:g('f_note'),demo:false,u:now()};
+    var v={name:name,mother:g('f_mother'),birthDate:g('f_bd'),birthPlace:g('f_bp'),marital:dv('o_mar'),nid:dig(g('f_nid')),hcard:dig(g('f_hc')),phone:dig(g('f_ph')),complex:g('f_cx'),unit:dig(g('f_unit')),down:mon('f_down'),amount:amount,job:dv('o_job'),dept:g('f_dept'),bank:g('f_bank'),salN:mon('f_sn'),salT:mon('f_st'),prev:dv('o_prev')==='نعم'?'yes':'no',gname:g('f_gn'),gdept:g('f_gd'),gsal:gsVal,gphone:dig(g('f_gp')),note:g('f_note'),demo:false};
     closeSheet();
     if(nw){
       var nid=newId();
-      S.data.items.push(assign({id:nid,created:today(),items:{},inc:{},order:S.data.items.length},v));
+      var rec=assign({id:nid,created:today(),items:{},inc:{},order:S.data.items.length,u:nowS(),fu:{}},v);
+      for(var kk in v){rec.fu[kk]=rec.u;}
+      S.data.items.push(rec);
       bump();toast('تمت الإضافة ✔');location.hash='b-'+nid;
     }else{
       var live=byId(id);
       if(!live){
-        if(origData){
-          S.data.items.push(origData);
-          toast('تم استعادة البيانات الأصلية بعد حذفها أثناء التعديل');
-        }else{
-          toast('السجل لم يعد موجوداً');
-        }
+        if(origData){S.data.items.push(origData);bump();toast('استُعيد السجل ثم حُفظ التعديل');}
+        else{toast('السجل لم يعد موجوداً');}
         return;
       }
-      assign(live,v);bump();logSync('تعديل '+name,true);toast('تم الحفظ ✔');
+      assign(live,v);
+      live.fu=live.fu||{};
+      for(var k2 in v){live.fu[k2]=nowS();}
+      live.u=nowS();
+      bump();logSync('تعديل '+name,true);toast('تم الحفظ ✔');
     }
   };
 }
 $('add').onclick=function(){formSheet();};
 function itemSheet(b,n){
   var it=(b.items||{})[n]||{},origBen=clone(b);
-  openSheet('<h3>'+esc(ITEMS[n-1][0])+'</h3><p>'+esc(b.name)+'</p><label class="sw"><input type="checkbox" id="s_d" '+(it.ok?'checked':'')+'>تمت هذه الفقرة</label>'+fld('s_dt','التاريخ',it.date||today(),{type:'date'})+fld('s_n','ملاحظات',it.note||'',{ta:1})+'<div class="acts2 rf"><button class="btn p" id="fs" type="button">حفظ</button><button class="btn" id="fc" type="button">إلغاء</button></div>',false,b.id,n);
+  openSheet('<h3>'+esc(ITEMS[n-1][0])+'</h3><p>'+esc(b.name)+'</p><label class="sw"><input type="checkbox" id="s_d" '+(it.ok?'checked':'')+'>تمت هذه الفقرة</label>'+fld('s_dt','التاريخ',it.date||today(),{type:'date'})+fld('s_n','ملاحظات',it.note||'',{ta:1})+'<div class="acts2 rf"><button class="btn p" id="fs" type="button">حفظ</button><button class="btn" id="fc" type="button">إلغاء</button></div>');
   $('fc').onclick=closeSheet;
   $('fs').onclick=function(){
     var d=$('s_d').checked,dt=$('s_dt').value,nt=$('s_n').value.trim();
     var live=byId(b.id);closeSheet();
     if(!live){
-      var idx=S.data.items.findIndex(function(x){return x.id===origBen.id;});
-      if(idx<0){S.data.items.push(origBen);}
-      toast('تم استعادة البيانات الأصلية');
-      bump();return;
+      if(S.data.items.indexOf(origBen)<0){S.data.items.push(origBen);}
+      live=byId(b.id);if(!live){return;}
     }
-    live.items=live.items||{};live.items[n]=assign(live.items[n]||{},{ok:d,date:d?(dt||today()):'',note:nt});
+    live.items=live.items||{};live.items[n]=assign(live.items[n]||{},{ok:d,date:d?(dt||today()):'',note:nt,u:nowS()});
     touch(live);bump();
   };
 }
 function finSheet(b){
   var inc=b.inc||{},v=inc.on?'incomplete':'',origBen=clone(b);
-  openSheet('<h3>اكتمال الاضبارة</h3><p>'+esc(b.name)+'</p><div class="opt rf" id="fo"><button type="button" data-v="" aria-pressed="'+(v==='')+'">قيد الاستكمال</button><button type="button" class="no" data-v="incomplete" aria-pressed="'+(v==='incomplete')+'">لم تكتمل</button></div>'+fld('s_dt','التاريخ',inc.date||today(),{type:'date'})+fld('s_n','ملاحظة',inc.note||'',{ta:1})+'<div class="acts2 rf"><button class="btn p" id="fs" type="button">حفظ</button><button class="btn" id="fc" type="button">إلغاء</button></div>',false,b.id,0);
+  openSheet('<h3>اكتمال الاضبارة</h3><p>'+esc(b.name)+'</p><div class="opt rf" id="fo"><button type="button" data-v="" aria-pressed="'+(v==='')+'">قيد الاستكمال</button><button type="button" class="no" data-v="incomplete" aria-pressed="'+(v==='incomplete')+'">لم تكتمل</button></div>'+fld('s_dt','التاريخ',inc.date||today(),{type:'date'})+fld('s_n','ملاحظة',inc.note||'',{ta:1})+'<div class="acts2 rf"><button class="btn p" id="fs" type="button">حفظ</button><button class="btn" id="fc" type="button">إلغاء</button></div>');
   $('fo').onclick=function(e){var x=e.target.closest('button');if(!x){return;}v=x.getAttribute('data-v');var bs=$('fo').querySelectorAll('button');for(var i=0;i<bs.length;i++){bs[i].setAttribute('aria-pressed',bs[i]===x?'true':'false');}};
   $('fc').onclick=closeSheet;
   $('fs').onclick=function(){
     var dt=$('s_dt').value,nt=$('s_n').value.trim();var live=byId(b.id);closeSheet();
     if(!live){
-      var idx=S.data.items.findIndex(function(x){return x.id===origBen.id;});
-      if(idx<0){S.data.items.push(origBen);}
-      bump();return;
+      if(S.data.items.indexOf(origBen)<0){S.data.items.push(origBen);}
+      live=byId(b.id);if(!live){return;}
     }
-    live.inc=v?{on:true,date:dt||today(),note:nt}:{};touch(live);bump();
+    live.inc=v?{on:true,date:dt||today(),note:nt,u:nowS()}:{};touch(live);bump();
   };
 }
 
-/* ===== Excel ===== */
-function loadScript(src){return new Promise(function(res,rej){var s=document.createElement('script');s.src=src;s.onload=function(){res();};s.onerror=function(){rej(new Error('load'));};document.head.appendChild(s);});}
-function ensureXLSX(){if(window.XLSX){return Promise.resolve();}return loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js').catch(function(){return loadScript('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js');});}
+/* ===== Excel (محلي أولاً ثم CDN) ===== */
+function loadScript(src,integ){
+  return new Promise(function(res,rej){
+    var s=document.createElement('script');s.src=src;
+    if(integ){s.integrity=integ;s.crossOrigin='anonymous';}
+    s.onload=function(){res();};s.onerror=function(){rej(new Error('load'));};
+    document.head.appendChild(s);
+  });
+}
+var XLSX_SOURCES=[
+  {u:'xlsx.full.min.js',s:''},
+  {u:'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',s:''},
+  {u:'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',s:''}
+];
+function ensureXLSX(){
+  if(window.XLSX){return Promise.resolve();}
+  var chain=Promise.reject(new Error('start'));
+  XLSX_SOURCES.forEach(function(c,i){
+    chain=chain.catch(function(){
+      return loadScript(c.u,c.s).catch(function(){
+        if(i===XLSX_SOURCES.length-1){throw new Error('xlsx load failed');}
+      });
+    });
+  });
+  return chain.then(function(){
+    if(!window.XLSX){throw new Error('xlsx missing');}
+  });
+}
 function mapRow(r,ord){
   var name=clean(r[1]),unit=dig(clean(r[2]));
   if(!name&&!unit){return null;}
   if(!name){name='مستفيد وحدة '+unit;}
   var rawB=clean(r[5]),gs=multi(r[21]);
-  return {id:newId(),u:now(),order:ord,name:name,unit:unit,note:clean(r[3]),mother:clean(r[4]),birthDate:parseDate(rawB),birthPlace:rawB,marital:normMar(r[6]),nid:dig(clean(r[7])),hcard:dig(clean(r[8])),phone:fmtPhone(r[9]),complex:cfg().cx||'مجمع الجوهرة السكني',created:parseDate(r[10])||today(),down:num(r[11]),amount:num(r[12]),job:normJob(r[13]),dept:clean(r[14]),bank:clean(r[15]),salN:num(r[16]),salT:num(r[17]),prev:clean(r[18]).indexOf('نعم')>=0?'yes':'no',gname:multi(r[19]),gdept:multi(r[20]),gsal:/^[\d,\.]+$/.test(gs)?num(gs):(gs||0),gphone:fmtPhone(r[22]),items:{},inc:{},demo:false};
+  return {id:newId(),u:nowS(),order:ord,name:name,unit:unit,note:clean(r[3]),mother:clean(r[4]),birthDate:parseDate(rawB),birthPlace:rawB,marital:normMar(r[6]),nid:dig(clean(r[7])),hcard:dig(clean(r[8])),phone:fmtPhone(r[9]),complex:cfg().cx||'مجمع الجوهرة السكني',created:parseDate(r[10])||today(),down:num(r[11]),amount:num(r[12]),job:normJob(r[13]),dept:clean(r[14]),bank:clean(r[15]),salN:num(r[16]),salT:num(r[17]),prev:clean(r[18]).indexOf('نعم')>=0?'yes':'no',gname:multi(r[19]),gdept:multi(r[20]),gsal:num(gs),gphone:fmtPhone(r[22]),items:{},inc:{},demo:false,fu:{}};
 }
 function importSheet(){
   var pending=null,h=[];
@@ -1572,7 +1785,7 @@ function importSheet(){
           var ps=allPaths(b);
           ps.forEach(function(p){if(FILES[p]){UNDO_CACHE[p]=FILES[p];}});
           purge=purge.concat(ps);
-          S.data.tombs[b.id]=now();
+          S.data.tombs[b.id]=nowS();
         });
         S.data.items=pending;added=pending.length;
         schedulePurge(purge,9000);
@@ -1631,7 +1844,7 @@ function exportExcel(scope,mode){
 }
 function exportSheet(){
   var h=[];
-  h.push('<h3>تصدير ونشر</h3><p>المزامنة تقرأ نسخة المستودع وتدمجها قبل الكتابة — لا كتابة عمياء.</p>');
+  h.push('<h3>تصدير ونشر</h3><p>المزامنة تقرأ من نفس الـcommit وتدمج قبل الكتابة.</p>');
   h.push('<div class="acts2 rf"><button class="btn p" id="up" type="button">مزامنة الآن ('+pendingCount()+')</button><button class="btn" id="pull" type="button">جلب</button><button class="btn y" id="repair" type="button">إصلاح</button></div>');
   h.push('<div class="sec g">تصدير Excel</div>');
   h.push(opts('xscope','النطاق',['كل المستفيدين','المعروض حالياً','المحدد فقط'],'كل المستفيدين'));
@@ -1651,7 +1864,7 @@ function exportSheet(){
   $('bk').onclick=function(){
     sealPayload(S.data.rev).then(function(txt){
       var fl=[];for(var k in FILES){fl.push(FILES[k]);}
-      saveBlob(new Blob([JSON.stringify({app:'jw-ben-full',v:17,payload:txt,files:fl})],{type:'application/json'}),'نسخة-كاملة-'+today().replace(/-/g,'')+'.json');
+      saveBlob(new Blob([JSON.stringify({app:'jw-ben-full',v:20,payload:txt,files:fl})],{type:'application/json'}),'نسخة-كاملة-'+today().replace(/-/g,'')+'.json');
       toast('تم التنزيل');
     });
   };
@@ -1663,28 +1876,16 @@ function exportSheet(){
       r.onload=function(){
         var j;try{j=JSON.parse(r.result);}catch(e){$('fe').textContent='ملف غير صالح';return;}
         if(j.app!=='jw-ben-full'){$('fe').textContent='ليس نسخة كاملة';return;}
-        var p=j.payload;
-        var parsed;
-        try{parsed=JSON.parse(p);}catch(e){$('fe').textContent='ملف غير صالح';return;}
-        if(parsed&&parsed.enc){
-          if(!CRY.on){$('fe').textContent='النسخة مشفرة — فعّل التشفير أولاً';return;}
-          decBuf(parsed.i,parsed.c).then(function(b){
-            var d=JSON.parse(new TextDecoder().decode(b));
-            confirmSheet('استيراد النسخة؟','ستُدمج مع الحالي (الأحدث يفوز).',function(){
-              applyMerged(mergeData(S.data,d));
-              var fl=j.files||[],chain=Promise.resolve();
-              fl.forEach(function(x){chain=chain.then(function(){FILES[x.id]=x;queueAdd(x.id);return fPut(x).catch(function(){});});});
-              chain.then(function(){bump();toast('تم الاستيراد ✔');});
-            });
-          }).catch(function(){$('fe').textContent='فشل فك التشفير — المفتاح غير صحيح';});
-        }else{
-          confirmSheet('استيراد النسخة؟','ستُدمج مع الحالي (الأحدث يفوز).',function(){
-            applyMerged(mergeData(S.data,parsed));
+        parsePayload(j.payload).then(function(d){
+          confirmSheet('استيراد النسخة؟','ستُدمج مع الحالي (الأحدث يفوز لكل حقل).',function(){
+            applyMerged(mergeData(S.data,d));
             var fl=j.files||[],chain=Promise.resolve();
             fl.forEach(function(x){chain=chain.then(function(){FILES[x.id]=x;queueAdd(x.id);return fPut(x).catch(function(){});});});
             chain.then(function(){bump();toast('تم الاستيراد ✔');});
           });
-        }
+        }).catch(function(e){
+          $('fe').textContent=(e&&e.locked)?'النسخة مشفرة بمفتاح مختلف — أدخل المفتاح أولاً':String(e.message||e);
+        });
       };
       r.readAsText(f);
     };
@@ -1695,7 +1896,7 @@ $('exp').onclick=exportSheet;
 
 function settingsSheet(){
   var c=cfg();
-  openSheet('<h3>الإعدادات</h3><div class="connbox"><div class="connstat">'+(AUTH_BAD?'<span class="dot bad"></span> الرمز مرفوض':(hasToken()?'<span class="dot on"></span> متصل':'<span class="dot off"></span> غير متصل'))+' · '+(CRY.on?'🔒 مشفّر':'⚠ غير مشفّر')+'</div><div class="acts2 rf"><button class="btn p" id="sconn" type="button">الاتصال والتشفير</button></div></div>'+fld('c_cx','اسم المجمع الافتراضي',c.cx||'مجمع الجوهرة السكني')+'<div class="acts2 rf"><button class="btn p" id="fs" type="button">حفظ</button><button class="btn" id="fc" type="button">إلغاء</button></div><div class="acts2 rf"><button class="btn" id="fdemo" type="button">حذف بيانات الأمثلة</button><button class="btn d" id="wipe" type="button">حذف البيانات المحلية</button></div>');
+  openSheet('<h3>الإعدادات</h3><div class="connbox"><div class="connstat">'+(AUTH_BAD?'<span class="dot bad"></span> الرمز مرفوض':(hasToken()?'<span class="dot on"></span> متصل':'<span class="dot off"></span> قراءة فقط'))+' · '+(CRY.on?'🔒 مشفّر':'⚠ غير مشفّر')+(REMOTE_LOCKED?' · 🔑 مقفول':'')+'</div><div class="acts2 rf"><button class="btn p" id="sconn" type="button">الاتصال والتشفير</button></div></div>'+fld('c_cx','اسم المجمع الافتراضي',c.cx||'مجمع الجوهرة السكني')+'<div class="acts2 rf"><button class="btn p" id="fs" type="button">حفظ</button><button class="btn" id="fc" type="button">إلغاء</button></div><div class="acts2 rf"><button class="btn" id="fdemo" type="button">حذف بيانات الأمثلة</button><button class="btn d" id="wipe" type="button">حذف البيانات المحلية</button></div>');
   $('fc').onclick=closeSheet;
   $('sconn').onclick=connSheet;
   $('fs').onclick=function(){S.data.cfg.cx=$('c_cx').value.trim()||'مجمع الجوهرة السكني';bump();closeSheet();toast('تم الحفظ ✔');};
@@ -1707,7 +1908,7 @@ function settingsSheet(){
   $('wipe').onclick=function(){
     confirmSheet('حذف المحلي؟','المستودع لا يتأثر.',function(){
       fWipe().catch(function(){}).then(function(){
-        [LK,AK,QK,BK,LSK].forEach(function(k){lsSet(k,'');});
+        [LK,AK,QK,BK,LSK,PGK].forEach(function(k){lsSet(k,'');});
         setToken('');
         location.reload();
       });
@@ -1756,15 +1957,15 @@ function printBen(b){
 /* ===== أمثلة ===== */
 function seedData(){
   var t=today();
-  function mk(o,i){return assign({id:newId(),u:now(),created:t,items:{},inc:{},demo:true,order:i,note:'بيانات مثال محلية — لا تُرفع للمستودع.',complex:'مجمع الجوهرة السكني',prev:'no'},o);}
-  function its(n){var o={};for(var i=1;i<=n;i++){o[i]={ok:true,date:t,note:''};}return o;}
+  function mk(o,i){return assign({id:newId(),u:nowS(),created:t,items:{},inc:{},demo:true,order:i,note:'بيانات مثال محلية — لا تُرفع.',complex:'مجمع الجوهرة السكني',prev:'no',fu:{}},o);}
+  function its(n){var o={};for(var i=1;i<=n;i++){o[i]={ok:true,date:t,note:'',u:nowS()};}return o;}
   var d=blankData();
   d.items=[
     mk({name:'كرار حيدر عبد الأمير الجبوري',unit:'ZA2-14',mother:'هدى جبار مهدي',birthDate:'1992-04-11',birthPlace:'الناصرية',marital:'متزوج',nid:'199204110001',hcard:'2214501',phone:'07811234567',down:53000000,amount:100000000,job:'موظف ملاك دائم',dept:'مديرية تربية ذي قار',bank:'مصرف الرافدين',salN:541000,salT:1250000,gname:'حيدر عبد الأمير الجبوري',gdept:'التربية',gsal:1400000,gphone:'07801112233',items:its(4)},0),
     mk({name:'زينب سامي مهدي الخفاجي',unit:'ZA4-22',mother:'أمل كاظم جاسم',birthDate:'1988-09-02',birthPlace:'الناصرية',marital:'أرمل/مطلق',nid:'198809020002',hcard:'3320114',phone:'07702223344',down:47000000,amount:75000000,job:'متقاعد',dept:'صحة ذي قار',bank:'الرشيد',salT:980000,items:its(7)},1),
     mk({name:'مصطفى عادل حسن الموسوي',unit:'ZA6-31',mother:'نجلاء عبد الحسين',birthDate:'1995-01-25',birthPlace:'سوق الشيوخ',marital:'أعزب',nid:'199501250003',phone:'07823334455',down:60000000,amount:100000000,job:'كاسب / أعمال حرة',bank:'TBI',prev:'yes',items:its(2)},2),
     mk({name:'نور الهدى صباح جبار التميمي',unit:'ZA3-08',mother:'سميرة يوسف صالح',birthDate:'1990-07-19',birthPlace:'الرفاعي',marital:'متزوج',nid:'199007190004',phone:'07834445566',down:35000000,amount:75000000,job:'موظف ملاك دائم',dept:'وزارة التربية',bank:'الرافدين',salN:600000,salT:1050000,items:its(10)},3),
-    mk({name:'حسن علي كاظم الساعدي',unit:'ZA7-45',mother:'فاتن محسن عجيل',birthDate:'1985-12-03',birthPlace:'الناصرية',marital:'متزوج',nid:'198512030005',phone:'07705556677',amount:100000000,job:'كاسب / أعمال حرة',inc:{on:true,date:t,note:'نقص مستمسكات.'}},4),
+    mk({name:'حسن علي كاظم الساعدي',unit:'ZA7-45',mother:'فاتن محسن عجيل',birthDate:'1985-12-03',birthPlace:'الناصرية',marital:'متزوج',nid:'198512030005',phone:'07705556677',amount:100000000,job:'كاسب / أعمال حرة',inc:{on:true,date:t,note:'نقص مستمسكات.',u:nowS()}},4),
     mk({name:'سارة محمود يوسف العبيدي',unit:'ZA5-19',mother:'إيمان عبد الرزاق',birthDate:'1997-03-08',birthPlace:'الناصرية',marital:'أعزب',nid:'199703080006',phone:'07846667788',down:53000000,amount:125000000,job:'موظف ملاك دائم',dept:'جامعة ذي قار',bank:'TBI',salN:723000,salT:1718000,items:its(9)},5)
   ];
   d.rev=1;
@@ -1779,7 +1980,9 @@ function enter(){
   document.body.classList.remove('locked');
   rm($('gate'));$('app').hidden=false;
   render();
+  if(REMOTE_LOCKED){keyPromptSheet();return;}
   if(hasToken()&&!AUTH_BAD){
+    if(!CRY.on&&LAST_REMOTE_ENC){REMOTE_LOCKED=true;keyPromptSheet();return;}
     if(!CRY.on){setSync('err','فعّل التشفير أولاً — المستودع عام');connSheet();}
     else{syncNow(false);}
   }
@@ -1794,41 +1997,51 @@ $('gf').addEventListener('submit',function(e){
   }
 });
 $('out').addEventListener('click',function(){
-  if(dirty()&&hasToken()&&!AUTH_BAD&&CRY.on){syncNow(false);}
+  if(dirty()&&hasToken()&&!AUTH_BAD&&CRY.on&&!REMOTE_LOCKED){syncNow(false);}
   lsSet(AK,'');location.hash='';
   setTimeout(function(){location.reload();},500);
 });
-window.addEventListener('online',function(){if(entered&&hasToken()&&!AUTH_BAD&&CRY.on){syncNow(false);}});
+window.addEventListener('online',function(){if(entered&&hasToken()&&!AUTH_BAD&&CRY.on&&!REMOTE_LOCKED){syncNow(false);}});
 document.addEventListener('visibilitychange',function(){
   if(!entered){return;}
-  if(document.hidden){if(dirty()&&hasToken()&&!AUTH_BAD&&CRY.on){syncNow(false);}}
-  else if(!AUTH_BAD&&$('ov').hidden&&!drag){pullOnly(false);}
+  if(document.hidden){if(dirty()&&hasToken()&&!AUTH_BAD&&CRY.on&&!REMOTE_LOCKED){syncNow(false);}}
+  else if(!AUTH_BAD&&!REMOTE_LOCKED&&$('ov').hidden&&!drag){pullOnly(false);}
 });
 window.addEventListener('beforeunload',function(e){
-  if(entered&&dirty()&&hasToken()&&!AUTH_BAD&&CRY.on){syncNow(false);e.returnValue='تغييرات لم تُرفع';return 'تغييرات لم تُرفع';}
+  if(entered&&dirty()&&hasToken()&&!AUTH_BAD&&CRY.on&&!REMOTE_LOCKED){syncNow(false);e.returnValue='تغييرات لم تُرفع';return 'تغييرات لم تُرفع';}
 });
 
+/* الإقلاع: القراءة دائماً (حتى بدون رمز)، والرفع يتطلب رمزاً */
 S.data=loadLocal()||seedData();
 if(!S.data.cfg){S.data.cfg={repo:'AHMEDBRZAN/TART',branch:'main',cx:'مجمع الجوهرة السكني'};}
 delete S.data.cfg.token;
 if(!S.data.tombs){S.data.tombs={};}
 if(!S.data.views){S.data.views=[];}
-S.data.items.forEach(function(b,i){if(typeof b.order!=='number'){b.order=i;}if(!b.u){b.u=now();}});
+S.data.items.forEach(function(b,i){if(typeof b.order!=='number'){b.order=i;}if(!b.u){b.u=nowS();}});
 saveLocal();
 loadQueue();
-initKey().then(function(){return loadFiles();}).then(function(){
-  if(!hasToken()){if(remembered()){enter();}else{$('gu').focus();}return;}
-  return readRemote().then(function(rem){
+loadPurge();
+loadFiles().then(function(){
+  var bad=[];
+  for(var k in QUEUE){if(!QUEUE[k].d&&(!FILES[k]||!FILES[k].b64)){bad.push(k);}}
+  bad.forEach(function(k){delete QUEUE[k];});
+  if(bad.length){saveQueue();}
+  return headInfo().then(function(head){
+    return readDataFrom(head);
+  }).then(function(rem){
     if(rem){
       S.data.items=S.data.items.filter(function(b){return !b.demo;});
+      var hadLocal=dirty();
       applyMerged(mergeData(S.data,rem));
-      setBaseRev(Math.max(baseRev(),rem.rev||0));
+      if(hadLocal){S.data.rev=(S.data.rev||0)+1;saveLocal();}
+      else{setBaseRev(rem.rev||0);}
     }
     if(remembered()){enter();}else{$('gu').focus();}
-    if(entered&&dirty()&&CRY.on){scheduleSync(900);}
-  }).catch(function(){
+    if(entered&&dirty()&&CRY.on&&!REMOTE_LOCKED){scheduleSync(900);}
+  }).catch(function(e){
+    if(e&&e.locked){REMOTE_LOCKED=true;}
     if(remembered()){enter();}else{$('gu').focus();}
-    if(!AUTH_BAD){toast('تعذر الجلب — لن يُرفع شيء حتى تنجح القراءة');}
+    if(!AUTH_BAD&&!e.locked){toast('تعذر الجلب — لن يُرفع شيء حتى تنجح القراءة');}
   });
 }).catch(function(){if(remembered()){enter();}else{$('gu').focus();}});
 
