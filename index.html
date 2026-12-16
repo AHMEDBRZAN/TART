@@ -463,6 +463,9 @@ function humanErr(m){
   if(/operation-specific|operation did not succeed|The operation failed|bad decrypt|decrypt failed/i.test(m)){
     return 'فشل فك التشفير: المفتاح لا يطابق المفتاح الذي شُفِّرت به البيانات';
   }
+  if(/not a fast forward/i.test(m)){
+    return 'تعارض رفع: جهاز أو تبويب آخر رفع قبلك بلحظات — أعد المحاولة وسيُدمج تلقائياً';
+  }
   return m;
 }
 
@@ -505,8 +508,9 @@ function allPaths(b){var a=[];for(var n=1;n<=10;n++){var m=fileMeta(b,n);if(m){a
 
 /* ===== تخزين ===== */
 var TK='jw-gh-token',TU='jw-gh-user',TM='jw-gh-mail',KK='jw-enc-key';
-var LK='jw-ben-data',AK='jw-ben-auth',QK='jw-ben-queue',BK='jw-ben-base',LSK='jw-last-sync',LGK='jw-sync-log',PGK='jw-ben-purge';
+var LK='jw-ben-data',AK='jw-ben-auth',QK='jw-ben-queue',BK='jw-ben-base',LSK='jw-last-sync',LGK='jw-sync-log',PGK='jw-ben-purge',WLK='jw-sync-lock';
 var RK='beneficiaries.enc.json';
+var TAB_ID=Math.random().toString(36).slice(2)+now().toString(36);
 function lsGet(k){try{return localStorage.getItem(k)||'';}catch(e){return '';}}
 function lsSet(k,v){try{if(v==null||v===''){localStorage.removeItem(k);}else{localStorage.setItem(k,v);}}catch(e){}}
 function ssGet(k){try{return sessionStorage.getItem(k)||'';}catch(e){return '';}}
@@ -526,7 +530,24 @@ function setGhUser(u,m){try{if(u){ssSet(TU,u);if(m){ssSet(TM,m);}}else{ssSet(TU,
 function hasToken(){return !!getToken();}
 var AUTH_BAD=false,REMOTE_LOCKED=false,IGNORE_REMOTE=false;
 
-/* ===== تشفير: مفتاح محفوظ دائماً، يُطلب مرة واحدة ===== */
+/* ===== قفل المزامنة بين التبويبات ===== */
+function lockSync(){
+  var v=lsGet(WLK);
+  if(v){
+    var parts=v.split('|');
+    var who=parts[0]||'',when=+parts[1]||0;
+    if(who!==TAB_ID&&(now()-when)<45000){return false;}
+  }
+  lsSet(WLK,TAB_ID+'|'+now());
+  return true;
+}
+function touchLock(){lsSet(WLK,TAB_ID+'|'+now());}
+function unlockSync(){
+  var v=lsGet(WLK);
+  if(v&&v.indexOf(TAB_ID+'|')===0){lsSet(WLK,'');}
+}
+
+/* ===== تشفير ===== */
 var CRY={key:null,on:false,ver:2};
 function hasCrypto(){return !!(window.crypto&&window.crypto.subtle&&window.TextEncoder);}
 function deriveKey(pass,ver){
@@ -561,7 +582,7 @@ function decBuf(key,whole){
 }
 function encText(t){
   return encBuf(CRY.key,new TextEncoder().encode(t)).then(function(buf){
-    return JSON.stringify({v:22,enc:2,c:bufToB64(buf)});
+    return JSON.stringify({v:23,enc:2,c:bufToB64(buf)});
   });
 }
 function genPass(){
@@ -576,7 +597,6 @@ function genPass(){
   for(var j=0;j<arr.length;j++){s+=chars.charAt(arr[j]%chars.length);if(j===7||j===15||j===23){s+='-';}}
   return s;
 }
-/* فك غلاف مشفر بأي مفتاح وصيغة */
 function decryptEnvelope(o,key){
   var whole;
   if(o.enc===2){whole=b64ToBuf(o.c);}
@@ -603,7 +623,6 @@ function parsePayload(txt,keyOverride){
   }
   return Promise.resolve(o);
 }
-/* تجربة مفتاح بصيغتي الاشتقاق على نص مشفر موجود مسبقاً (بدون شبكة إضافية) */
 function tryDecryptText(txt,pass){
   var o=JSON.parse(txt);
   return deriveKey(pass,2).then(function(k2){
@@ -632,7 +651,7 @@ function saveQueue(){lsSet(QK,JSON.stringify(QUEUE));}
 function loadQueue(){try{QUEUE=JSON.parse(lsGet(QK)||'{}')||{};}catch(e){QUEUE={};}}
 function pendingCount(){return keys(QUEUE).length+((S.data&&S.data.rev>baseRev())?1:0);}
 function dirty(){return pendingCount()>0;}
-function blankData(){return {v:22,rev:0,items:[],tombs:{},views:[],cfg:{repo:'AHMEDBRZAN/TART',branch:'main',cx:'مجمع الجوهرة السكني'}};}
+function blankData(){return {v:23,rev:0,items:[],tombs:{},views:[],cfg:{repo:'AHMEDBRZAN/TART',branch:'main',cx:'مجمع الجوهرة السكني'}};}
 function loadLocal(){try{var j=JSON.parse(lsGet(LK)||'null');if(j&&j.items){if(!j.tombs){j.tombs={};}if(!j.views){j.views=[];}return j;}}catch(e){}return null;}
 function saveLocal(){lsSet(LK,JSON.stringify(S.data));}
 function byId(id){var a=S.data.items;for(var i=0;i<a.length;i++){if(a[i].id===id){return a[i];}}return null;}
@@ -766,10 +785,10 @@ function headInfo(){
 }
 function readRemote(){
   return headInfo().then(function(head){
-    if(!head.parent||!head.blobs[RK]){return {head:head,data:null,txt:null};}
-    if(IGNORE_REMOTE){return {head:head,data:null,txt:null};}
+    if(!head.parent||!head.blobs[RK]){return {head:head,data:null};}
+    if(IGNORE_REMOTE){return {head:head,data:null};}
     return blobRaw(head.blobs[RK]).then(function(txt){
-      return parsePayload(txt).then(function(d){return {head:head,data:d,txt:txt};});
+      return parsePayload(txt).then(function(d){return {head:head,data:d};});
     });
   });
 }
@@ -788,32 +807,20 @@ function makeBlob(b64){
     return r.json.sha;
   });
 }
-function buildEntries(head,list,prog){
-  var map={},order=[],i;
-  for(i=0;i<list.length;i++){var c=list[i];if(!(c.path in map)){order.push(c.path);}map[c.path]=c;}
-  var slots=[],chain=Promise.resolve(),total=0,done=0;
-  for(i=0;i<order.length;i++){if(!map[order[i]].del){total++;}}
-  order.forEach(function(p){
-    var c=map[p];
-    var idx=slots.length;
-    slots.push(Promise.resolve(null));
-    if(c.del){
-      if(head.exist[p]){slots[idx]=Promise.resolve({path:p,mode:'100644',type:'blob',sha:null});}
-      else if(head.truncated){slots[idx]=pathExists(p).then(function(y){return y?{path:p,mode:'100644',type:'blob',sha:null}:null;});}
-      return;
-    }
+/* رفع الـ blobs أولاً (لا تعتمد على الرأس) لتقليل نافذة التعارض */
+function makeBlobs(list,prog){
+  var entries=[],chain=Promise.resolve(),done=0,total=list.length;
+  list.forEach(function(c){
     chain=chain.then(function(){
-      return delay(120).then(function(){
+      return delay(90).then(function(){
         return makeBlob(c.b64).then(function(sha){
-          slots[idx]=Promise.resolve({path:p,mode:'100644',type:'blob',sha:sha});
+          entries.push({path:c.path,mode:'100644',type:'blob',sha:sha});
           done++;if(prog){prog(done,total);}
         });
       });
     });
   });
-  return chain.then(function(){
-    return Promise.all(slots).then(function(arr){return arr.filter(function(x){return !!x;});});
-  });
+  return chain.then(function(){return entries;});
 }
 function commitTree(head,entries,msg){
   if(!entries.length){return Promise.resolve(true);}
@@ -946,7 +953,7 @@ function sealPayload(rev){
   var d=clone(S.data);
   d.items=d.items.filter(function(b){return !b.demo;});
   delete d.cfg.token;
-  d.v=22;d.rev=rev;
+  d.v=23;d.rev=rev;
   var txt=JSON.stringify(d);
   if(CRY.on){return encText(txt);}
   return Promise.resolve(txt);
@@ -957,12 +964,20 @@ function syncNow(manual){
   if(REMOTE_LOCKED){setSync('err','أدخل مفتاح التشفير');if(manual){keyPromptSheet();}return;}
   if(!CRY.on){setSync('err','فعّل التشفير أولاً');if(manual){connSheet();}return;}
   if(SYNC.busy){SYNC.again=true;if(manual){toast('جاري المزامنة… سيُضاف تغييرك');}return;}
+  if(!lockSync()){
+    if(manual){toast('مزامنة أخرى جارية في تبويب آخر — ستُعاد تلقائياً');}
+    SYNC.again=true;
+    clearTimeout(SYNC.timer);
+    SYNC.timer=setTimeout(function(){syncNow(false);},3500);
+    return;
+  }
   SYNC.busy=true;setSync('busy','جاري القراءة…');
   var attempt=0,pushedRev=0,snap={},missing=0;
   function cycle(){
     attempt++;
+    touchLock();
     return readRemote().then(function(res){
-      var head=res.head,rem=res.data;
+      var head1=res.head,rem=res.data;
       var hadLocal=dirty();
       if(rem){
         applyMerged(mergeData(S.data,rem));
@@ -973,20 +988,38 @@ function syncNow(manual){
       S.data.rev=pushedRev;saveLocal();
       snap={};for(var k in QUEUE){snap[k]=QUEUE[k];}
       var col=collectChanges();missing=col.missing;
+      var adds=[],dels=[],i;
+      for(i=0;i<col.ch.length;i++){
+        if(col.ch[i].del){dels.push(col.ch[i].path);}
+        else{adds.push(col.ch[i]);}
+      }
       return sealPayload(pushedRev).then(function(txt){
+        adds.push({path:RK,b64:b64enc(txt)});
         var msg='مزامنة المستفيدين — '+new Date().toISOString();
         var prog=function(d2,t2){setSync('busy','جاري الرفع… '+d2+'/'+t2);};
-        if(!head.parent){
-          return initEmptyRepo(txt).then(function(){return headInfo();}).then(function(h2){
-            if(!col.ch.length){return true;}
-            return buildEntries(h2,col.ch,prog).then(function(en){return commitTree(h2,en,msg);});
+        /* 1) نرفع الـ blobs أولاً (لا تعتمد على الرأس) */
+        return makeBlobs(adds,prog).then(function(addEntries){
+          /* 2) نقرأ رأساً جديداً مباشرة قبل الـ commit لتقليل نافذة التعارض */
+          return headInfo().then(function(head2){
+            var entries=addEntries.slice();
+            dels.forEach(function(p){
+              if(head2.exist[p]){entries.push({path:p,mode:'100644',type:'blob',sha:null});}
+            });
+            if(!head2.parent){
+              return initEmptyRepo(txt).then(function(){return headInfo();}).then(function(h3){
+                var e2=addEntries.filter(function(e){return e.path!==RK;});
+                dels.forEach(function(p){if(h3.exist[p]){e2.push({path:p,mode:'100644',type:'blob',sha:null});}});
+                return commitTree(h3,e2,msg);
+              });
+            }
+            return commitTree(head2,entries,msg);
           });
-        }
-        var list=col.ch.concat([{path:RK,b64:b64enc(txt)}]);
-        return buildEntries(head,list,prog).then(function(en){return commitTree(head,en,msg);});
+        });
       });
     }).catch(function(e){
-      if(e&&e.conflict&&attempt<4){return delay(800*attempt).then(cycle);}
+      if(e&&e.conflict&&attempt<8){
+        return delay(400*attempt+Math.floor(Math.random()*400)).then(cycle);
+      }
       throw e;
     });
   }
@@ -996,6 +1029,7 @@ function syncNow(manual){
     setBaseRev(pushedRev);
     IGNORE_REMOTE=false;
     SYNC.busy=false;SYNC.tries=0;
+    unlockSync();
     setSync(pendingCount()?'dirty':'ok');
     logSync('مزامنة ناجحة ✓',true);
     if(entered&&$('ov').hidden){render();}
@@ -1004,6 +1038,7 @@ function syncNow(manual){
     if(SYNC.again||pendingCount()){SYNC.again=false;scheduleSync(700);}
   }).catch(function(e){
     SYNC.busy=false;
+    unlockSync();
     var m=String(e.message||e);
     if(e&&e.locked){REMOTE_LOCKED=true;setSync('err',e.wrongKey?'المفتاح المحفوظ لا يطابق مفتاح التشفير في المستودع':'أدخل مفتاح التشفير');if(manual){keyPromptSheet();}return;}
     setSync('err',m);logSync('فشل: '+m,false);
@@ -1037,6 +1072,7 @@ function repairSync(){
   if(REMOTE_LOCKED){keyPromptSheet();return;}
   if(!CRY.on){connSheet();return;}
   if(SYNC.busy){toast('جاري المزامنة…');return;}
+  if(!lockSync()){toast('مزامنة أخرى جارية في تبويب آخر');return;}
   SYNC.busy=true;setSync('busy','جاري الفحص…');
   var head=null,pushedRev=0;
   readRemote().then(function(res){
@@ -1050,21 +1086,26 @@ function repairSync(){
       var ps=allPaths(S.data.items[i]);
       for(j=0;j<ps.length;j++){want[ps[j]]=1;if(FILES[ps[j]]&&FILES[ps[j]].b64){have[ps[j]]=1;}}
     }
-    var list=[],dels=0,adds=0,miss=0;
-    for(p in head.exist){if(p.indexOf('pdfs/')===0&&!want[p]){list.push({path:p,del:true});dels++;}}
-    for(p in want){if(!head.exist[p]){if(have[p]){list.push({path:p,b64:FILES[p].b64});adds++;}else{miss++;}}}
+    var adds=[],delsN=0,addsN=0,miss=0;
+    for(p in head.exist){if(p.indexOf('pdfs/')===0&&!want[p]){adds.push({path:p,del:true});delsN++;}}
+    for(p in want){if(!head.exist[p]){if(have[p]){adds.push({path:p,b64:FILES[p].b64});addsN++;}else{miss++;}}}
     return sealPayload(pushedRev).then(function(txt){
-      list.push({path:RK,b64:b64enc(txt)});
-      return buildEntries(head,list,function(d2,t2){setSync('busy','جاري الإصلاح… '+d2+'/'+t2);}).then(function(en){return commitTree(head,en,'إصلاح المزامنة — '+new Date().toISOString());});
+      adds.push({path:RK,b64:b64enc(txt)});
+      var realAdds=adds.filter(function(c){return !c.del;});
+      var realDels=adds.filter(function(c){return c.del;}).map(function(c){return c.path;});
+      return makeBlobs(realAdds,function(d2,t2){setSync('busy','جاري الإصلاح… '+d2+'/'+t2);}).then(function(entries){
+        realDels.forEach(function(p){if(head.exist[p]){entries.push({path:p,mode:'100644',type:'blob',sha:null});}});
+        return commitTree(head,entries,'إصلاح المزامنة — '+new Date().toISOString());
+      });
     }).then(function(){
       QUEUE={};saveQueue();setBaseRev(pushedRev);
-      SYNC.busy=false;setSync('ok');
-      logSync('إصلاح: حُذف '+dels+' · رُفع '+adds,true);
+      SYNC.busy=false;unlockSync();setSync('ok');
+      logSync('إصلاح: حُذف '+delsN+' · رُفع '+addsN,true);
       render();
-      toast('تم الإصلاح ✔ حُذف '+dels+' يتيم، رُفع '+adds+(miss?' · '+miss+' مفقود محلياً':''));
+      toast('تم الإصلاح ✔ حُذف '+delsN+' يتيم، رُفع '+addsN+(miss?' · '+miss+' مفقود محلياً':''));
     });
   }).catch(function(e){
-    SYNC.busy=false;
+    SYNC.busy=false;unlockSync();
     if(e&&e.locked){REMOTE_LOCKED=true;setSync('err','أدخل مفتاح التشفير');keyPromptSheet();return;}
     var m=String(e.message||e);
     setSync('err',m);logSync('فشل الإصلاح: '+m,false);toast('فشل الإصلاح: '+humanErr(m));
@@ -1089,7 +1130,7 @@ function connBar(){
   var c=$('conn');if(!entered){c.innerHTML='';return;}
   var n=pendingCount(),h=[];
   if(AUTH_BAD){h.push('<div class="conn bad"><span><b>رمز GitHub مرفوض.</b> أدخل رمزاً صحيحاً.</span><button class="btn p sm" id="cfix" type="button">إصلاح الاتصال</button></div>');}
-  else if(REMOTE_LOCKED){h.push('<div class="conn bad"><span><b>المستودع مشفّر بمفتاح غير المحفوظ هنا.</b> أدخل المفتاح الصحيح للمتابعة.<span class="errmsg">'+esc(SYNC.msg||'المفتاح المحفوظ في هذا المتصفح لا يطابق مفتاح التشفير المستخدم لبيانات المستودع.')+'</span></span><span class="rf"><button class="btn p sm" id="clockk" type="button">إدخال المفتاح</button><button class="btn y sm" id="crec" type="button">فقدت المفتاح؟</button></span></div>');}
+  else if(REMOTE_LOCKED){h.push('<div class="conn bad"><span><b>المستودع مشفّر بمفتاح غير المحفوظ هنا.</b> أدخل المفتاح الصحيح للمتابعة.<span class="errmsg">'+esc(SYNC.msg||'المفتاح المحفوظ لا يطابق مفتاح التشفير المستخدم لبيانات المستودع.')+'</span></span><span class="rf"><button class="btn p sm" id="clockk" type="button">إدخال المفتاح</button><button class="btn y sm" id="crec" type="button">فقدت المفتاح؟</button></span></div>');}
   else if(!hasToken()){h.push('<div class="conn none"><span><b>وضع القراءة فقط.</b> أضف رمز GitHub للرفع.</span><button class="btn y sm" id="cfix" type="button">ربط GitHub</button></div>');}
   else if(!CRY.on){h.push('<div class="conn none"><span><b>التشفير غير مفعّل — والمستودع عام.</b> أنشئ مفتاحاً الآن قبل أي رفع.</span><button class="btn y sm" id="cfix" type="button">تفعيل التشفير</button></div>');}
   else if(SYNC.st==='err'){h.push('<div class="conn bad"><span><b>تعذر الرفع.</b> '+esc(SYNC.msg)+'<span class="errmsg">'+esc(SYNC.msg)+'</span></span><span class="rf"><button class="btn sm" id="ccopy" type="button">نسخ الخطأ</button><button class="btn p sm" id="cnow" type="button">إعادة المحاولة</button></span></div>');}
@@ -1569,9 +1610,8 @@ function confirmSheet(h,p,ok){
   openSheet('<h3>'+esc(h)+'</h3><p>'+esc(p)+'</p><div class="acts2 rf"><button class="btn d" id="cy" type="button">تأكيد</button><button class="btn" id="cn" type="button">إلغاء</button></div>');
   $('cn').onclick=closeSheet;$('cy').onclick=function(){closeSheet();ok();};
 }
-/* ===== فتح القفل: لا تعليق — زر معطّل + مؤقّت حماية + صيغتا اشتقاق ===== */
 function keyPromptSheet(){
-  openSheet('<h3>المستودع مشفّر 🔒</h3><p>أدخل مفتاح التشفير. يُتحقق منه محلياً بصيغتي الاشتقاق (الجديدة والقديمة)، ثم يُحفظ في هذا الجهاز ولا يُطلب مرة أخرى.</p>'+fld('k_in','مفتاح التشفير','',{type:'password',ph:'****-****-****'})+'<div class="fe" id="fe"></div><div class="acts2 rf"><button class="btn p" id="ks" type="button">فتح</button><button class="btn y" id="krec" type="button">فقدت المفتاح؟</button><button class="btn" id="fc" type="button">لاحقاً</button></div>');
+  openSheet('<h3>المستودع مشفّر 🔒</h3><p>أدخل مفتاح التشفير. يُتحقق منه محلياً بصيغتي الاشتقاق، ثم يُحفظ في هذا الجهاز ولا يُطلب مرة أخرى.</p>'+fld('k_in','مفتاح التشفير','',{type:'password',ph:'****-****-****'})+'<div class="fe" id="fe"></div><div class="acts2 rf"><button class="btn p" id="ks" type="button">فتح</button><button class="btn y" id="krec" type="button">فقدت المفتاح؟</button><button class="btn" id="fc" type="button">لاحقاً</button></div>');
   $('fc').onclick=closeSheet;
   $('krec').onclick=function(){closeSheet();recoverySheet();};
   $('ks').onclick=function(){
@@ -1608,29 +1648,27 @@ function keyPromptSheet(){
       if(dirty()){syncNow(false);}
     }).catch(function(e){
       clearTimeout(stuck);btn.disabled=false;clearKey();
-      if(e&&e.locked){
-        fe.textContent='❌ المفتاح غير صحيح بالصيغتين — إن فقدته استخدم «فقدت المفتاح؟»';
-      }else{
-        fe.textContent='❌ '+humanErr(e.message||e);
-      }
+      if(e&&e.locked){fe.textContent='❌ المفتاح غير صحيح بالصيغتين — إن فقدته استخدم «فقدت المفتاح؟»';}
+      else{fe.textContent='❌ '+humanErr(e.message||e);}
     });
   };
 }
 function recoverySheet(){
   var localCount=S.data.items.filter(function(b){return !b.demo;}).length;
-  openSheet('<h3>⚠ فقدت مفتاح التشفير</h3><p>النسخة المشفرة في المستودع <b>لا يمكن فكها بدون مفتاحها</b>. الحل: استبدالها ببياناتك الحالية مشفرة بمفتاح جديد.</p>'+
-   '<div class="connbox"><div class="connstat"><span class="dot '+(localCount?'on':'off')+'"></span> بيانات محلية جاهزة: '+localCount+' مستفيد</div></div>'+
-   '<p>إن كان العدد أقل مما تتوقع: ألغِ، استورد Excel أولاً، ثم عد هنا.</p>'+
-   fld('r_key','المفتاح الجديد (اتركه فارغاً للتوليد)','',{type:'password',ph:'12 حرفاً فأكثر'})+
-   '<div class="fe" id="fe"></div>'+
-   '<div class="acts2 rf"><button class="btn d" id="rgo" type="button">تأكيد الاستبدال</button><button class="btn" id="rimp" type="button">استيراد Excel أولاً</button><button class="btn" id="fc" type="button">إلغاء</button></div>');
+  openSheet('<h3>بدء مفتاح جديد (استبدال)</h3>'+
+    '<p>النسخة المشفرة في المستودع <b>لا يمكن فكها بدون مفتاحها القديم</b>. الحل: استبدالها ببياناتك الحالية مشفرة بمفتاح جديد.</p>'+
+    '<div class="connbox"><div class="connstat"><span class="dot '+(localCount?'on':'off')+'"></span> بيانات محلية جاهزة: '+localCount+' مستفيد</div></div>'+
+    '<p>إن كان العدد أقل مما تتوقع: ألغِ، استورد Excel أولاً، ثم عد هنا.</p>'+
+    fld('r_key','المفتاح الجديد (اتركه فارغاً للتوليد)','',{type:'password',ph:'12 حرفاً فأكثر'})+
+    '<div class="fe" id="fe"></div>'+
+    '<div class="acts2 rf"><button class="btn d" id="rgo" type="button">تأكيد الاستبدال</button><button class="btn" id="rimp" type="button">استيراد Excel أولاً</button><button class="btn" id="fc" type="button">إلغاء</button></div>');
   $('fc').onclick=closeSheet;
   $('rimp').onclick=function(){closeSheet();importSheet();};
   $('rgo').onclick=function(){
     var v=$('r_key').value.trim();
     if(!v){v=genPass();}
     if(v.length<12){$('fe').textContent='المفتاح 12 حرفاً على الأقل';return;}
-    confirmSheet('استبدال نهائي؟','سيُكتب فوق الملف المشفر القديم بياناتٌ مشفرة بالمفتاح الجديد. القديم يبقى في سجل git مقفولاً بمفتاحه المفقود. سيُنسخ المفتاح الجديد تلقائياً — احفظه فوراً.',function(){
+    confirmSheet('استبدال نهائي؟','سيُكتب فوق الملف المشفر القديم بياناتٌ مشفرة بالمفتاح الجديد. سيُنسخ المفتاح تلقائياً — احفظه فوراً.',function(){
       setKeyPass(v).then(function(){
         lsSet(KK,v);
         REMOTE_LOCKED=false;IGNORE_REMOTE=true;
@@ -1648,7 +1686,7 @@ function connSheet(){
   var t=getToken(),u=ghUser();
   var stat=AUTH_BAD?'<span class="dot bad"></span> الرمز مرفوض':(t?'<span class="dot on"></span> محفوظ'+(u?' — <b dir="ltr">@'+esc(u)+'</b>':''):'<span class="dot off"></span> لا يوجد رمز');
   var h=[];
-  h.push('<h3>الاتصال والحماية</h3><p>الرمز في sessionStorage افتراضياً. المفتاح يُحفظ في هذا الجهاز ويُطلب مرة واحدة فقط.</p>');
+  h.push('<h3>الاتصال والحماية</h3><p>الرمز في sessionStorage افتراضياً. المفتاح يُحفظ في هذا الجهاز بعد أول تحقق ناجح.</p>');
   h.push('<div class="connbox"><div class="connstat">'+stat+'</div>');
   h.push(fld('c_tok','رمز GitHub',t,{cls:'mono',type:'password',ph:'github_pat_…',hint:'Fine-grained لمستودع '+repo()+' فقط، صلاحية Contents: Read and write.'}));
   h.push('<label class="sw" style="margin-top:10px"><input type="checkbox" id="cperm"> حفظ دائم للرمز في هذا الجهاز</label>');
@@ -1659,9 +1697,9 @@ function connSheet(){
     h.push('<div class="conn bad" style="margin-top:12px"><span><b>المستودع مقفول بمفتاح مفقود.</b></span><button class="btn y sm" id="crec2" type="button">بدء مفتاح جديد (استبدال)</button></div>');
   }
   h.push('<div class="sec g">التشفير (إلزامي — المستودع عام)</div>');
-  h.push('<p>المفتاح 12 حرفاً فأكثر أو توليد تلقائي آمن. يُحفظ في هذا الجهاز بعد أول تحقق ناجح.</p>');
+  h.push('<p>المفتاح 12 حرفاً فأكثر أو توليد تلقائي آمن. تغيير المفتاح يستلزم معرفة القديم أو استخدام مسار الاستبدال.</p>');
   h.push('<div class="connstat">'+(CRY.on?'<span class="dot on"></span> مفعّل (صيغة v'+CRY.ver+')':'<span class="dot off"></span> غير مفعّل')+'</div>');
-  h.push(fld('c_key','مفتاح التشفير','',{type:'password',ph:'اتركه فارغاً للتوليد التلقائي',hint:'12 حرفاً على الأقل.'}));
+  h.push(fld('c_key','مفتاح التشفير الجديد','',{type:'password',ph:'اتركه فارغاً للتوليد التلقائي',hint:'12 حرفاً على الأقل.'}));
   h.push('<div class="acts2 rf"><button class="btn g" id="kset" type="button">تفعيل / تغيير المفتاح</button><button class="btn" id="kcopy" type="button">نسخ المفتاح المحفوظ</button></div>');
   openSheet(h.join(''),true);
   $('fc').onclick=closeSheet;
@@ -1684,7 +1722,10 @@ function connSheet(){
         if(r2.status!==200){fe.textContent='❌ لا وصول للمستودع';$('ctest').disabled=false;return;}
         if(!(r2.json.permissions&&r2.json.permissions.push)){fe.textContent='❌ الرمز يقرأ فقط';$('ctest').disabled=false;return;}
         setToken(tok,$('cperm').checked);setGhUser(login,mail);AUTH_BAD=false;
-        S.data.cfg.repo=rp;S.data.cfg.branch=br;bump();
+        var changed=(S.data.cfg.repo!==rp||S.data.cfg.branch!==br);
+        S.data.cfg.repo=rp;S.data.cfg.branch=br;
+        if(changed){setBaseRev(0);S.data.rev=(S.data.rev||0)+1;}
+        bump();
         fe.className='fe ok';fe.textContent='✔ متصل — @'+login;
         $('ctest').disabled=false;setSync(CRY.on?'ok':'dirty');toast('تم الحفظ ✔');
         setTimeout(function(){closeSheet();if(CRY.on&&!REMOTE_LOCKED){syncNow(false);}else if(REMOTE_LOCKED){keyPromptSheet();}else{connSheet();}},800);
@@ -1702,6 +1743,7 @@ function connSheet(){
       setKeyPass(v).then(function(){
         lsSet(KK,v);
         closeSheet();
+        copyText(v);
         if(generated){
           openSheet('<h3>🔑 مفتاحك الجديد</h3><p><b>نُسخ تلقائياً — احفظه الآن خارج المتصفح.</b> بدونه لا يمكن قراءة المستودع من أي جهاز.</p>'+fld('shown','المفتاح',v,{cls:'mono',dir:'ltr'})+'<div class="acts2 rf"><button class="btn g" id="cp2" type="button">نسخ مرة أخرى</button><button class="btn p" id="ok2" type="button">حفظته</button></div>');
           $('cp2').onclick=function(){copyText(v).then(function(ok){toast(ok?'تم النسخ ✔':'تعذر النسخ');});};
@@ -1782,7 +1824,7 @@ function formSheet(b){
 $('add').onclick=function(){formSheet();};
 function itemSheet(b,n){
   var it=(b.items||{})[n]||{};
-  openSheet('<h3>'+esc(ITEMS[n-1][0])+'</h3><p>'+esc(b.name)+'</p><label class="sw"><input type="checkbox" id="s_d" '+(it.ok?'checked':'')+'>تمت هذه الفقرة</label>'+fld('s_dt','التاريخ',it.date||today(),{type:'date'})+fld('s_n','ملاحظات',it.note||'',{ta:1})+'<div class="acts2 rf"><button class="btn p" id="fs" type="button">حفظ</button><button class="btn" id="fc" type="button">إلغاء</button></div>',false);
+  openSheet('<h3>'+esc(ITEMS[n-1][0])+'</h3><p>'+esc(b.name)+'</p><label class="sw"><input type="checkbox" id="s_d" '+(it.ok?'checked':'')+'>تمت هذه الفقرة</label>'+fld('s_dt','التاريخ',it.date||today(),{type:'date'})+fld('s_n','ملاحظات',it.note||'',{ta:1})+'<div class="acts2 rf"><button class="btn p" id="fs" type="button">حفظ</button><button class="btn" id="fc" type="button">إلغاء</button></div>');
   $('fc').onclick=closeSheet;
   $('fs').onclick=function(){
     var d=$('s_d').checked,dt=$('s_dt').value,nt=$('s_n').value.trim();
@@ -1794,7 +1836,7 @@ function itemSheet(b,n){
 }
 function finSheet(b){
   var inc=b.inc||{},v=inc.on?'incomplete':'';
-  openSheet('<h3>اكتمال الاضبارة</h3><p>'+esc(b.name)+'</p><div class="opt rf" id="fo"><button type="button" data-v="" aria-pressed="'+(v==='')+'">قيد الاستكمال</button><button type="button" class="no" data-v="incomplete" aria-pressed="'+(v==='incomplete')+'">لم تكتمل</button></div>'+fld('s_dt','التاريخ',inc.date||today(),{type:'date'})+fld('s_n','ملاحظة',inc.note||'',{ta:1})+'<div class="acts2 rf"><button class="btn p" id="fs" type="button">حفظ</button><button class="btn" id="fc" type="button">إلغاء</button></div>',false);
+  openSheet('<h3>اكتمال الاضبارة</h3><p>'+esc(b.name)+'</p><div class="opt rf" id="fo"><button type="button" data-v="" aria-pressed="'+(v==='')+'">قيد الاستكمال</button><button type="button" class="no" data-v="incomplete" aria-pressed="'+(v==='incomplete')+'">لم تكتمل</button></div>'+fld('s_dt','التاريخ',inc.date||today(),{type:'date'})+fld('s_n','ملاحظة',inc.note||'',{ta:1})+'<div class="acts2 rf"><button class="btn p" id="fs" type="button">حفظ</button><button class="btn" id="fc" type="button">إلغاء</button></div>');
   $('fo').onclick=function(e){var x=e.target.closest('button');if(!x){return;}v=x.getAttribute('data-v');var bs=$('fo').querySelectorAll('button');for(var i=0;i<bs.length;i++){bs[i].setAttribute('aria-pressed',bs[i]===x?'true':'false');}};
   $('fc').onclick=closeSheet;
   $('fs').onclick=function(){
@@ -1930,7 +1972,7 @@ function exportExcel(scope,mode){
 }
 function exportSheet(){
   var h=[];
-  h.push('<h3>تصدير ونشر</h3><p>المزامنة تقرأ من نفس الـcommit وتدمج قبل الكتابة.</p>');
+  h.push('<h3>تصدير ونشر</h3><p>المزامنة تقرأ من نفس الـcommit وتدمج قبل الكتابة، مع قفل بين التبويبات.</p>');
   h.push('<div class="acts2 rf"><button class="btn p" id="up" type="button">مزامنة الآن ('+pendingCount()+')</button><button class="btn" id="pull" type="button">جلب</button><button class="btn y" id="repair" type="button">إصلاح</button></div>');
   h.push('<div class="sec g">تصدير Excel</div>');
   h.push(opts('xscope','النطاق',['كل المستفيدين','المعروض حالياً','المحدد فقط'],'كل المستفيدين'));
@@ -1950,7 +1992,7 @@ function exportSheet(){
   $('bk').onclick=function(){
     sealPayload(S.data.rev).then(function(txt){
       var fl=[];for(var k in FILES){fl.push(FILES[k]);}
-      saveBlob(new Blob([JSON.stringify({app:'jw-ben-full',v:22,payload:txt,files:fl})],{type:'application/json'}),'نسخة-كاملة-'+today().replace(/-/g,'')+'.json');
+      saveBlob(new Blob([JSON.stringify({app:'jw-ben-full',v:23,payload:txt,files:fl})],{type:'application/json'}),'نسخة-كاملة-'+today().replace(/-/g,'')+'.json');
       toast('تم التنزيل');
     });
   };
@@ -2096,6 +2138,7 @@ document.addEventListener('visibilitychange',function(){
 window.addEventListener('beforeunload',function(e){
   if(entered&&dirty()&&hasToken()&&!AUTH_BAD&&CRY.on&&!REMOTE_LOCKED){syncNow(false);e.returnValue='تغييرات لم تُرفع';return 'تغييرات لم تُرفع';}
 });
+window.addEventListener('pagehide',function(){unlockSync();});
 
 S.data=loadLocal()||seedData();
 if(!S.data.cfg){S.data.cfg={repo:'AHMEDBRZAN/TART',branch:'main',cx:'مجمع الجوهرة السكني'};}
