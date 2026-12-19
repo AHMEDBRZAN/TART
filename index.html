@@ -335,6 +335,9 @@ html{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 .blk h2{letter-spacing:.1px}
 .btn:active,.fbtn:active{transform:scale(.97)}
 .slog .li .rf{margin-right:auto}
+@media(max-width:700px){.mgr>.btn{flex:1 1 calc(50% - 8px);padding:0 10px}.mgr>#saveall{flex-basis:100%}}
+#saveall.dirty{box-shadow:0 0 0 0 rgba(18,177,131,.6);animation:glow 1.8s infinite}
+@keyframes glow{70%{box-shadow:0 0 0 12px rgba(18,177,131,0)}100%{box-shadow:0 0 0 0 rgba(18,177,131,0)}}
 </style>
 </head>
 <body class="locked">
@@ -654,7 +657,7 @@ function loadFiles(){return fAll().then(function(a){FILES={};for(var i=0;i<a.len
 /* ===== حذف مؤجل محفوظ ===== */
 function savePurgeRaw(){
   var o={};
-  keys(PURGE).forEach(function(k){if(typeof PURGE[k]==='number'){o[k]=PURGE[k];}});
+  keys(PURGE).forEach(function(k){if(k.indexOf('_t_')!==0&&typeof PURGE[k]==='number'){o[k]=PURGE[k];}});
   lsSet(PGK,JSON.stringify(o));
 }
 function armPurge(p){
@@ -671,6 +674,7 @@ function loadPurge(){
   try{
     var o=JSON.parse(lsGet(PGK)||'{}')||{};
     keys(o).forEach(function(p){
+      if(p.indexOf('_t_')===0){return;}
       if(o[p]<=now()){queueDel(p);}
       else{PURGE[p]=o[p];armPurge(p);}
     });
@@ -952,11 +956,13 @@ function paintSync(){
   else if(SYNC.st==='err'){txt='تعذر الحفظ — أعد المحاولة';cls='err';}
   else if(PULLING){txt='جاري جلب آخر نسخة…';cls='busy';}
   else if(n){txt='تغييرات غير محفوظة ('+n+')';cls='dirty';}
-  else if(!hasToken()||AUTH_BAD){txt='عرض فقط · آخر حفظ: '+(SYNC.last||'—');cls='ok';}
-  else{txt='محفوظ · '+(SYNC.last||'—');cls='ok';}
+  else if(!hasToken()||AUTH_BAD){txt='عرض فقط';cls='ok';}
+  else{txt='محفوظ';cls='ok';}
   p.className='syncpill '+cls;
   p.innerHTML='<i></i>'+esc(txt);
   p.title=SYNC.msg||'';
+  var sa=$('saveall');
+  if(sa){sa.textContent='💾 حفظ جميع التغييرات'+(n?' ('+n+')':'');sa.classList.toggle('dirty',!!n);}
   $('rolep').textContent='الجوهرة — مدير النظام · '+(ghUser()?'@'+ghUser()+' · ':'')+(SYNC.last?'آخر حفظ '+SYNC.last:'لم يُحفظ بعد');
 }
 function setSync(st,msg){SYNC.st=st;SYNC.msg=humanErr(msg||'');paintSync();connBar();}
@@ -991,12 +997,19 @@ function integrate(res){
   if(MIGRATED&&!dirty()){setDirty(1);}
   return before!==sig();
 }
-/* زر واحد لكل عمليات الحفظ */
+/* تثبيت الحذف المؤجل للملفات فوراً عند الحفظ حتى تُحذف من المستودع في نفس العملية */
+function flushPurges(){
+  keys(PURGE).forEach(function(p){
+    if(p.indexOf('_t_')===0||typeof PURGE[p]!=='number'){return;}
+    clearTimeout(PURGE['_t_'+p]);delete PURGE['_t_'+p];delete PURGE[p];
+    queueDel(p);
+  });
+  savePurgeRaw();
+}
+/* زر الحفظ يرفع دائماً كل شيء إلى المستودع */
 function saveAll(){
   if(!hasToken()||AUTH_BAD){connSheet();return;}
-  if(dirty()){syncNow(true);}
-  else if(REMOTE_UNREADABLE){syncNow(true,true);}
-  else{pullOnly(true);}
+  syncNow(true,true);
 }
 function syncNow(manual,force){
   if(!hasToken()){setSync('off');if(manual){connSheet();}return;}
@@ -1024,6 +1037,7 @@ function syncNow(manual,force){
       if(rem){applyMerged(mergeData(S.data,rem));}
       pushedRev=Math.max(S.data.rev||0,(rem&&rem.rev)||0)+1;
       S.data.rev=pushedRev;saveLocal();
+      flushPurges();
       snap={};for(var k in QUEUE){snap[k]=QUEUE[k];}
       snapN=DIRTYN;
       var col=collectChanges();missing=col.missing;
@@ -1185,7 +1199,7 @@ function connBar(){
   else if(!hasToken()){h.push('<div class="conn none"><span><b>وضع العرض فقط.</b> تُعرض آخر نسخة محفوظة. أضف رمز GitHub إذا أردت التعديل والحفظ.</span><button class="btn y sm" id="cfix" type="button">ربط GitHub</button></div>');}
   else if(SYNC.st==='err'){h.push('<div class="conn bad"><span><b>تعذر الحفظ.</b> <span class="errmsg">'+esc(SYNC.msg)+'</span></span><span class="rf"><button class="btn sm" id="ccopy" type="button">نسخ الخطأ</button><button class="btn p sm" id="cnow" type="button">إعادة المحاولة</button></span></div>');}
   else if(n){h.push('<div class="conn wait"><span>'+(MIGRATED?'<b>تم فك النسخة القديمة.</b> اضغط حفظ لنشرها بصيغة مفتوحة بدون تشفير.':'<b>تغييرات غير محفوظة: '+n+'.</b> لن تظهر للمستخدمين الآخرين حتى تضغط حفظ.')+'</span><button class="btn g sm" id="cnow" type="button">💾 حفظ جميع التغييرات</button></div>');}
-  else{h.push('<div class="conn good"><span><b>متصل بـ <span class="who" dir="ltr">'+esc(repo())+'</span></b> '+(ghUser()?'— <span class="who" dir="ltr">@'+esc(ghUser())+'</span>':'')+' · آخر حفظ: '+esc(SYNC.last||'—')+'</span><button class="btn sm" id="cfix" type="button">إدارة الاتصال</button></div>');}
+  /* لا يوجد شريط عند الاتصال السليم — إدارة الاتصال من الإعدادات */
   c.innerHTML=h.join('');
   var x=$('cfix');if(x){x.onclick=connSheet;}
   var y=$('cnow');if(y){y.onclick=saveAll;}
@@ -1448,7 +1462,7 @@ function dragUp(){
   if(d.to===d.from){list();return;}
   var ids=d.rows.map(function(r){return r.getAttribute('data-id');});
   var moved=ids.splice(d.from,1)[0];ids.splice(d.to,0,moved);
-  ids.forEach(function(id,i){var b=byId(id);if(b){b.order=i;b.u=nowS();}});
+  ids.forEach(function(id,i){var b=byId(id);if(b){b.order=i;b.u=nowS();b.fu=b.fu||{};b.fu.order=b.u;}});
   var rest=S.data.items.filter(function(x){return ids.indexOf(x.id)<0;});
   rest.forEach(function(b,k){b.order=ids.length+k;});
   bump();toast('تم تحديث الترتيب — اضغط حفظ جميع التغييرات للرفع');
@@ -2021,7 +2035,7 @@ $('exp').onclick=exportSheet;
 
 function settingsSheet(){
   var c=cfg();
-  openSheet('<h3>الإعدادات</h3><div class="connbox"><div class="connstat">'+(AUTH_BAD?'<span class="dot bad"></span> الرمز مرفوض':(hasToken()?'<span class="dot on"></span> متصل':'<span class="dot off"></span> قراءة فقط'))+' · آخر حفظ: '+esc(SYNC.last||'—')+'</div><div class="acts2 rf"><button class="btn p" id="sconn" type="button">اتصال GitHub</button></div></div>'+fld('c_cx','اسم المجمع الافتراضي',c.cx||'مجمع الجوهرة السكني')+'<div class="acts2 rf"><button class="btn p" id="fs" type="button">حفظ</button><button class="btn" id="fc" type="button">إلغاء</button></div><div class="acts2 rf"><button class="btn d" id="wipe" type="button">حذف البيانات المحلية</button></div>');
+  openSheet('<h3>الإعدادات</h3><div class="connbox"><div class="connstat">'+(AUTH_BAD?'<span class="dot bad"></span> الرمز مرفوض':(hasToken()?'<span class="dot on"></span> متصل':'<span class="dot off"></span> قراءة فقط'))+' · المستودع: <b dir="ltr">'+esc(repo())+'</b>'+(ghUser()?' · <b dir="ltr">@'+esc(ghUser())+'</b>':'')+'</div><div class="acts2 rf"><button class="btn p" id="sconn" type="button">إدارة الاتصال بـ GitHub</button></div></div>'+fld('c_cx','اسم المجمع الافتراضي',c.cx||'مجمع الجوهرة السكني')+'<div class="acts2 rf"><button class="btn p" id="fs" type="button">حفظ</button><button class="btn" id="fc" type="button">إلغاء</button></div><div class="acts2 rf"><button class="btn d" id="wipe" type="button">حذف البيانات المحلية</button></div>');
   $('fc').onclick=closeSheet;
   $('sconn').onclick=connSheet;
   $('fs').onclick=function(){S.data.cfg.cx=$('c_cx').value.trim()||'مجمع الجوهرة السكني';bump();closeSheet();toast('تم الحفظ ✔');};
@@ -2102,6 +2116,7 @@ document.addEventListener('visibilitychange',function(){
   if(!AUTH_BAD&&$('ov').hidden&&!drag&&now()-PULL_AT>15000){pullOnly(false);}
 });
 window.addEventListener('pagehide',function(){unlockSync();});
+window.addEventListener('beforeunload',function(e){if(entered&&dirty()){e.preventDefault();e.returnValue='';}});
 
 S.data=normData(loadLocal()||blankData());
 S.data.cfg=assign({repo:'AHMEDBRZAN/TART',branch:'main',cx:'مجمع الجوهرة السكني'},S.data.cfg);
@@ -2115,7 +2130,7 @@ loadQueue();
 loadPurge();
 loadFiles().then(function(){
   var bad=[];
-  for(var k in QUEUE){if(!QUEUE[k].d&&(!FILES[k]||!FILES[k].b64)){bad.push(k);}}
+  for(var k in QUEUE){if(k.indexOf('_t_')===0||(!QUEUE[k].d&&(!FILES[k]||!FILES[k].b64))){bad.push(k);}}
   if(bad.length){bad.forEach(function(k){delete QUEUE[k];});saveQueue();}
   /* جلب آخر نسخة منشورة فقط — لا يُكتب شيء في المستودع عند الفتح */
   PULLING=true;paintSync();
