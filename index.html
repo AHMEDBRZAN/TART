@@ -1155,7 +1155,7 @@ function syncNow(manual,force){
     if(wasUnreadable){logSync('تم استبدال نسخة مشفرة قديمة بنسخة مفتوحة',true);}
     if(MIGRATED){lsSet(KK,'');MIGRATED=false;logSync('حُوّلت البيانات القديمة إلى الصيغة المفتوحة',true);}
     if(entered&&$('ov').hidden){render();}
-    if(missing){logSync('تنبيه: '+missing+' ملف مفقود محلياً',false);if(manual){toast(missing+' ملف مفقود محلياً — استخدم إصلاح المزامنة');}}
+    if(missing){logSync('تنبيه: '+missing+' ملف مفقود محلياً',false);if(manual){toast(missing+' ملف مفقود محلياً — استخدم «فحص وإصلاح الملفات» من الإعدادات ← تصدير ونشر');}}
     if(manual){toast('تم حفظ جميع التغييرات في المستودع ✔');}
   }).catch(function(e){
     SYNC.busy=false;SYNC.again=false;
@@ -1193,50 +1193,99 @@ function pullOnly(manual){
     if(changed&&entered&&$('ov').hidden){render();}
   });
 }
+/* ===== فحص وإصلاح الملفات (لا يغيّر بيانات المستفيدين ولا يرفع نسخة بيانات) ===== */
+function repairScan(){
+  return readRemote().then(function(res){
+    if(res.unreadable){throw new Error('النسخة المنشورة مشفرة بإصدار قديم — فُكّها أولاً من الشريط الأحمر');}
+    var head=res.head,rem=res.data,want={},p;
+    function addRefs(arr){(arr||[]).forEach(function(b){allPaths(b).forEach(function(q){want[q]=1;});});}
+    addRefs(rem&&rem.items);addRefs(S.data.items);
+    var merged=rem?mergeData(S.data,rem):S.data;
+    function have(q){return !!(FILES[q]&&FILES[q].b64);}
+    var plan={head:head,orphans:[],reup:[],lost:[],badQ:[],localOrphans:[]};
+    for(p in head.exist){if(p.indexOf('pdfs/')===0&&!want[p]){plan.orphans.push(p);}}
+    merged.items.forEach(function(b){
+      for(var n=1;n<=10;n++){
+        var m=fileMeta(b,n);if(!m){continue;}
+        var miss=pathsOf(m).filter(function(q){return !head.exist[q];});
+        if(!miss.length){continue;}
+        if(miss.every(have)){miss.forEach(function(q){plan.reup.push(q);});}
+        else{plan.lost.push({id:b.id,name:b.name,n:n,file:m.name});}
+      }
+    });
+    for(p in QUEUE){
+      if(p.indexOf('_t_')===0||(QUEUE[p].a&&!have(p))||(QUEUE[p].d&&!head.exist[p])){plan.badQ.push(p);}
+    }
+    for(p in FILES){if(!want[p]&&!QUEUE[p]){plan.localOrphans.push(p);}}
+    return plan;
+  });
+}
+function repairRun(setMsg){
+  return repairScan().then(function(plan){
+    var adds=plan.reup.map(function(p){return {path:p,b64:FILES[p].b64};});
+    return (adds.length?makeBlobs(adds,function(d,t){setMsg('جاري رفع الملفات الناقصة… '+d+'/'+t);}):Promise.resolve([])).then(function(entries){
+      plan.orphans.forEach(function(p){entries.push({path:p,mode:'100644',type:'blob',sha:null});});
+      setMsg('جاري التنفيذ…');
+      return commitTree(plan.head,entries,'إصلاح ملفات PDF — '+new Date().toISOString());
+    }).then(function(){
+      plan.badQ.forEach(function(p){delete QUEUE[p];});saveQueue();
+      plan.localOrphans.forEach(function(p){delete FILES[p];fDel(p).catch(function(){});});
+      return plan;
+    });
+  });
+}
 function repairSync(){
+  if(!isAdmin()){return;}
   if(!hasToken()||AUTH_BAD){connSheet();return;}
   if(SYNC.busy){toast('جاري الحفظ…');return;}
-  if(!lockSync()){toast('حفظ آخر جارٍ في تبويب آخر');return;}
-  SYNC.busy=true;setSync('busy','جاري الفحص…');
-  var head=null,pushedRev=0;
-  readRemote().then(function(res){
-    head=res.head;
-    var rem=res.data;
-    if(rem){applyMerged(mergeData(S.data,rem));}
-    if(res.unreadable&&realCount()===0){throw new Error('لا بيانات محلية لاستبدال النسخة المشفرة');}
-    pushedRev=Math.max(S.data.rev||0,(rem&&rem.rev)||0)+1;
-    S.data.rev=pushedRev;saveLocal();
-    var want={},have={},i,j,p;
-    for(i=0;i<S.data.items.length;i++){
-      var ps=allPaths(S.data.items[i]);
-      for(j=0;j<ps.length;j++){want[ps[j]]=1;if(FILES[ps[j]]&&FILES[ps[j]].b64){have[ps[j]]=1;}}
-    }
-    var adds=[],delsN=0,addsN=0,miss=0;
-    for(p in head.exist){if(p.indexOf('pdfs/')===0&&!want[p]){adds.push({path:p,del:true});delsN++;}}
-    for(p in want){if(!head.exist[p]){if(have[p]){adds.push({path:p,b64:FILES[p].b64});addsN++;}else{miss++;}}}
-    return sealPayload(pushedRev).then(function(txt){
-      adds.push({path:RK,b64:b64enc(txt)});
-      var realAdds=adds.filter(function(c){return !c.del;});
-      var realDels=adds.filter(function(c){return c.del;}).map(function(c){return c.path;});
-      return makeBlobs(realAdds,function(d2,t2){setSync('busy','جاري الإصلاح… '+d2+'/'+t2);}).then(function(entries){
-        realDels.forEach(function(p2){if(head.exist[p2]){entries.push({path:p2,mode:'100644',type:'blob',sha:null});}});
-        var rkE=entries.filter(function(e){return e.path===RK;})[0];
-        extraEntries(head,rkE&&rkE.sha).forEach(function(x){entries.push(x);});
-        return commitTree(head,entries,'إصلاح المزامنة — '+new Date().toISOString());
-      });
-    }).then(function(){
-      QUEUE={};saveQueue();setDirty(0);markSaved(LAST_SEAL,(CUR&&CUR.name)||'');PULL_AT=now();
-      if(res.unreadable){REMOTE_UNREADABLE=false;}
-      SYNC.busy=false;unlockSync();setSync('ok');
-      logSync('إصلاح: حُذف '+delsN+' · رُفع '+addsN,true);
-      render();
-      toast('تم الإصلاح ✔ حُذف '+delsN+' يتيم، رُفع '+addsN+(miss?' · '+miss+' مفقود محلياً':''));
+  openSheet('<h3>فحص وإصلاح الملفات</h3><p>يفحص ملفات PDF في المستودع ويصلح الخلل فقط. <b>لا يغيّر بيانات أي مستفيد ولا يرفع نسخة بيانات جديدة.</b></p><div id="rp">جاري الفحص…</div><div class="fe" id="fe"></div><div class="acts2 rf"><button class="btn g" id="rgo" type="button" disabled>تنفيذ الإصلاح</button><button class="btn" id="fc" type="button">إغلاق</button></div>',true);
+  $('fc').onclick=closeSheet;
+  var plan=null;
+  function row(ok,t,n){return '<div class="li" style="display:flex;padding:8px 4px;border-bottom:1px dashed var(--lav)"><span>'+(n?'⚠️':'✅')+' '+t+'</span><b style="margin-right:auto" class="num">'+n+'</b></div>';}
+  function scan(){
+    $('rp').textContent='جاري الفحص…';$('rgo').disabled=true;
+    repairScan().then(function(pl){
+      plan=pl;
+      var h=[];
+      h.push(row(0,'ملفات PDF زائدة في المستودع (تُحذف)',pl.orphans.length));
+      h.push(row(0,'ملفات ناقصة في المستودع وموجودة على هذا الجهاز (تُرفع)',pl.reup.length));
+      h.push(row(0,'عمليات معلّقة تالفة، سبب «ملف مفقود محلياً» (تُنظَّف)',pl.badQ.length));
+      h.push(row(0,'ملفات قديمة مخزّنة في هذا المتصفح بلا حاجة (تُحذف)',pl.localOrphans.length));
+      h.push(row(0,'ملفات مفقودة نهائياً — يلزم رفعها من جديد',pl.lost.length));
+      if(pl.lost.length){
+        h.push('<div class="sub" style="margin:10px 0 2px">اضغط المعاملة لفتحها وتظليل الفقرة، ثم ارفع الملف من جديد (لا تُعدَّل بياناتها تلقائياً):</div>');
+        pl.lost.forEach(function(x,i){h.push('<button class="ac" type="button" data-lost="'+i+'"><span class="tx"><b>'+esc(x.name)+'</b><small>'+esc(ITEMS[x.n-1][0])+' — '+esc(x.file)+'</small></span></button>');});
+      }
+      var todo=pl.orphans.length+pl.reup.length+pl.badQ.length+pl.localOrphans.length;
+      if(!todo&&!pl.lost.length){h.push('<div class="prev">✔ لا توجد مشاكل في الملفات</div>');}
+      $('rp').innerHTML=h.join('');
+      $('rgo').disabled=!todo;
+    }).catch(function(e){$('rp').textContent='';$('fe').className='fe';$('fe').textContent=humanErr(e.message||e);});
+  }
+  $('rp').onclick=function(ev){
+    var t=ev.target.closest('[data-lost]');if(!t||!plan){return;}
+    var x=plan.lost[+t.getAttribute('data-lost')];
+    if(x&&byId(x.id)){closeSheet();openBen(x.id,{labels:[],steps:[x.n]});}
+  };
+  $('rgo').onclick=function(){
+    if(!lockSync()){toast('عملية أخرى جارية');return;}
+    SYNC.busy=true;$('rgo').disabled=true;$('fe').className='fe';
+    function setMsg(m){$('fe').textContent=m;}
+    setMsg('جاري الفحص…');
+    repairRun(setMsg).then(function(pl){
+      SYNC.busy=false;unlockSync();SYNC.tries=0;
+      if(SYNC.st==='err'){setSync('ok');}
+      logSync('إصلاح الملفات: حُذف '+pl.orphans.length+' · رُفع '+pl.reup.length+' · نُظّف '+(pl.badQ.length+pl.localOrphans.length),true);
+      paintSync();connBar();
+      $('fe').className='fe ok';$('fe').textContent='تم الإصلاح ✔ حُذف '+pl.orphans.length+' · رُفع '+pl.reup.length+' · نُظّف '+(pl.badQ.length+pl.localOrphans.length);
+      scan();
+    }).catch(function(e){
+      SYNC.busy=false;unlockSync();
+      $('fe').className='fe';$('fe').textContent=e&&e.conflict?'تغيّر المستودع أثناء الإصلاح — أعد المحاولة':humanErr(e.message||e);
+      $('rgo').disabled=false;
     });
-  }).catch(function(e){
-    SYNC.busy=false;unlockSync();
-    var m=String(e.message||e);
-    setSync('err',m);logSync('فشل الإصلاح: '+m,false);toast('فشل الإصلاح: '+humanErr(m));
-  });
+  };
+  scan();
 }
 
 /* ===== واجهة ===== */
@@ -2213,7 +2262,7 @@ function exportExcel(scope,mode){
 function exportSheet(){
   var h=[];
   h.push('<h3>تصدير ونشر</h3><p>لا رفع تلقائي: التغييرات تُحفظ محلياً، وتُرفع بزر «حفظ جميع التغييرات» أو تلقائياً عند حفظ إضافة/تعديل مستفيد.</p>');
-  h.push('<div class="acts2 rf"><button class="btn g" id="up" type="button">💾 حفظ جميع التغييرات ('+pendingCount()+')</button><button class="btn" id="pull" type="button">جلب آخر نسخة</button><button class="btn y" id="repair" type="button">إصلاح</button></div>');
+  h.push('<div class="acts2 rf"><button class="btn g" id="up" type="button">💾 حفظ جميع التغييرات ('+pendingCount()+')</button><button class="btn" id="pull" type="button">جلب آخر نسخة</button><button class="btn y" id="repair" type="button">فحص وإصلاح الملفات</button></div>');
   h.push('<div class="sec g">تصدير Excel</div>');
   h.push(opts('xscope','النطاق',['كل المستفيدين','المعروض حالياً','المحدد فقط'],'كل المستفيدين'));
   h.push('<div class="acts2 rf"><button class="btn g" id="xls" type="button">⬇ Excel</button><button class="btn" id="csv" type="button">CSV</button><button class="btn" id="xlse" type="button">موسّع</button></div>');
